@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='3.0.0-education.rc1.3',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.4',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
@@ -17,6 +17,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE&&k.startsWith(PREFIX)).map(k=>caches.delete(k)));await self.clients.claim();
 })()));
 self.addEventListener('message',e=>{if(e.data?.type==='ZVEZDA_VERSION'&&e.ports[0])e.ports[0].postMessage({version:VERSION})});
+self.addEventListener('message',e=>{if(e.data?.type!=='ZVEZDA_ACTIVATE_SAFE')return;e.waitUntil((async()=>{const clients=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>c.url.startsWith(self.registration.scope));if(clients.length===1&&clients[0].id===e.source?.id)await self.skipWaiting();else e.source?.postMessage({type:'ZVEZDA_UPDATE_OTHER_WINDOWS'})})())});
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;let u=new URL(req.url);if(u.origin!==self.location.origin)return;
  if(req.mode==='navigate'&&(u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL(url('index.html')).pathname)){
