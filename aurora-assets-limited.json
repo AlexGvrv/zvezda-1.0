@@ -3,14 +3,14 @@
   "speaker": "ru_oksana",
   "pitch": 0.85,
   "files": {
-    "ort-wasm-simd-threaded.mjs": {
-      "bytes": 24618,
-      "sha256": "745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8",
+    "ort-wasm-simd-threaded-limited.mjs": {
+      "bytes": 24617,
+      "sha256": "380e718a194acc47d15262f55d0519b5e8ac6dff31fbbd63ffa28445bf81b929",
       "parts": [
         {
-          "file": "aurora-ort-wasm-simd-threaded.mjs",
-          "bytes": 24618,
-          "sha256": "745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8"
+          "file": "aurora-ort-wasm-simd-threaded-limited.mjs",
+          "bytes": 24617,
+          "sha256": "380e718a194acc47d15262f55d0519b5e8ac6dff31fbbd63ffa28445bf81b929"
         }
       ]
     },
