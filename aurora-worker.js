@@ -1,3 +1,4 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.52 */
 'use strict';
 
 // Aurora's models and WASM heap live in this worker so the page can release them together.
@@ -57,7 +58,7 @@ let STAR_AURORA_TEMPO=1.08;
 function starInstallTempo(TTS){const original=TTS.frameTokens;if(original.starTempo)return;function faster(logDur){const adjusted=Float64Array.from(logDur,x=>{const d=Math.max(Math.expm1(x),0);return Math.log1p(d>0?Math.max(1,d/STAR_AURORA_TEMPO):0);});return original.call(this,adjusted);}faster.starTempo=true;TTS.frameTokens=faster;}
 
 
-async function prepare(){
+async function prepare(filesOnly=false){
  const cache=await caches.open(AURORA_CACHE),manifestUrl=auroraUrl('aurora-assets-limited.json');
  let response=await cache.match(manifestUrl);
  let manifest=response?.ok?await response.blob():null;
@@ -79,6 +80,7 @@ async function prepare(){
   return blob;
  };
  auroraTotal=AURORA_NAMES.reduce((n,k)=>n+m.files[k].bytes,0);
+ if(filesOnly){for(const name of AURORA_NAMES)await readFile(name);return;}
  for(const name of SCRIPTS){
   const script=URL.createObjectURL(new Blob([await readFile(name)],{type:'text/javascript'}));
   try{importScripts(script);}finally{URL.revokeObjectURL(script);}
@@ -112,8 +114,8 @@ async function prepare(){
 
 self.onmessage=async({data})=>{
  try{
-  if(data.type==='prepare'){
-   await prepare();
+  if(data.type==='prepare'||data.type==='download'){
+   await prepare(data.type==='download');
    self.postMessage({type:'result'});
   }else if(data.type==='synthesize'&&engine){
    const {text,tempo,pitch}=data.prosody;
