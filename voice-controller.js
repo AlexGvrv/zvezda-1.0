@@ -1,25 +1,38 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.51 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.52 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.51')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.52')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
-W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"><div class="sv-engine-row"><details id="svPack" class="sv-pack sv-engine" data-state="unknown"><summary aria-label="Vosk — состояние распознавания"><span class="sv-engine-dot" aria-hidden="true"></span></summary><div class="sv-engine-detail"><div class="sv-pack-head"><strong>Локальная модель Vosk</strong><span id="svPackTime" class="sv-label" hidden></span></div><div id="svPackStatus" role="status" aria-live="polite">Ещё не проверен</div><progress id="svPackProgress" max="1" hidden aria-label="Загрузка русского языкового пакета"></progress><p id="svPackDetail" class="sv-label">Включи голос в настройках, чтобы проверить локальную речь.</p><div class="sv-row"><button id="svCheck" class="btn" type="button" disabled>Проверить модель</button><button id="svInstall" class="btn" type="button" hidden>Подготовить голос</button></div></div></details><details id="svVoiceSettings" class="sv-pack sv-engine" data-state="unknown"><summary aria-label="Aurora — состояние синтеза"><span class="sv-engine-dot" aria-hidden="true"></span></summary><div class="sv-engine-detail"><small id="svAuroraMini" class="sv-label" role="status"></small><p class="sv-label">Звёздочка · локальный синтез речи.</p><progress id="svAuroraProgress" max="1" hidden aria-label="Подготовка Aurora Voice"></progress><p id="svVoiceInfo" class="sv-label" role="status"></p><button id="svAuroraRetry" class="btn" type="button" hidden>Повторить подготовку</button><button id="svPreview" type="button" class="btn">▶ Прослушать голос Звезды</button></div></details></div></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status">Готова помочь</div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div><details><summary aria-label="Безопасность и доступ к микрофону" title="Безопасность и доступ к микрофону">!</summary><p>Только математика. Не называй имя, школу, адрес или телефон. Микрофон запускается после нажатия; приложение не записывает аудио и не сохраняет расшифровки. Речь распознаёт локальная модель Vosk. Модели автоматически подготавливаются при открытии наставницы, если разрешён голос или включена автоозвучка. Микрофон при этом выключен. Облачный режим не включается. Озвучка работает через Aurora Voice или локальный русский голос устройства. На общих устройствах закрой наставницу после занятий. Хостинг и браузер имеют собственные политики. Для ребёнка — использование с разрешения взрослого. Наставница не человек и может ошибаться.</p></details></div>`;
+W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
+const packagesDialog=document.createElement('dialog');
+packagesDialog.id='svPackages';
+packagesDialog.className='clean-dialog sv-packages';
+packagesDialog.setAttribute('aria-labelledby','svPackagesTitle');
+packagesDialog.innerHTML=`<div class="stack"><h2 id="svPackagesTitle">Офлайн-пакеты голоса</h2><section id="svPack" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><div class="sv-pack-head"><strong>Локальная модель Vosk</strong><span id="svPackTime" class="sv-label" hidden></span></div><div id="svPackStatus" role="status" aria-live="polite">Ещё не проверен</div><progress id="svPackProgress" max="1" hidden aria-label="Загрузка русского языкового пакета"></progress><p id="svPackDetail" class="sv-label">Включи голос в настройках, чтобы проверить локальную речь.</p><div class="sv-row"><button id="svCheck" class="btn" type="button" disabled>Установить Vosk</button><button id="svInstall" class="btn" type="button" hidden>Повторить установку Vosk</button></div></div></section><section id="svVoiceSettings" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><strong>Локальный голос Aurora</strong><progress id="svAuroraProgress" max="1" hidden aria-label="Подготовка Aurora Voice"></progress><p id="svVoiceInfo" class="sv-label" role="status"></p><button id="svAuroraRetry" class="btn" type="button" hidden>Повторить подготовку</button><button id="svPreview" type="button" class="btn">▶ Прослушать голос Звёздочки</button></div></section><button id="svPackagesClose" class="btn" type="button">Закрыть</button></div>`;
+W.append(packagesDialog);
+const safetyNote=document.createElement('div');
+safetyNote.innerHTML=`<p>Только математика. Не называй имя, школу, адрес или телефон. Микрофон запускается после нажатия; приложение не записывает аудио и не сохраняет расшифровки. Речь распознаёт локальная модель Vosk. Голосовые пакеты можно сохранить в настройках. Микрофон выключается после каждого вопроса. Разрешение запоминает браузер. Облачный режим не включается. Озвучка работает через Aurora Voice или локальный русский голос устройства. На общих устройствах закрой наставницу после занятий. Хостинг и браузер имеют собственные политики. Для ребёнка — использование с разрешения взрослого. Наставница не человек и может ошибаться.</p>`;
 document.body.append(W); const el=id=>W.querySelector('#'+id); const panel=el('svPanel'), input=el('svInput'), answer=el('svAnswer'), choices=el('svChoices'), mic=el('svMic'), read=el('svRead'), status=el('svStatus');
-const chatBody=document.createElement('div');chatBody.className='sv-chat-body';answer.before(chatBody);chatBody.append(answer,choices);const topBar=panel.querySelector('.sv-top');topBar.prepend(panel.querySelector('.sv-orb'),status);const backdrop=document.createElement('div');backdrop.id='svBackdrop';backdrop.hidden=true;panel.before(backdrop);const closeBtn=document.createElement('button');closeBtn.id='svClose';closeBtn.type='button';closeBtn.className='btn';closeBtn.textContent='×';closeBtn.setAttribute('aria-label','Закрыть Звёздочку');closeBtn.addEventListener('click',()=>close(true));backdrop.addEventListener('click',()=>close(true));const combined=document.createElement('button');combined.type='button';combined.id='svCombined';combined.className='btn';combined.textContent='✓';combined.setAttribute('aria-label','Состояние голосовых компонентов');topBar.append(combined);const engines=[el('svPack'),el('svVoiceSettings')];function combinedUpdate(){const ok=engines[0].dataset.state==='available'&&engines[1].dataset.state==='ready';combined.dataset.ready=String(ok);combined.textContent=ok?'✓':'…';combined.title=ok?'Голосовые компоненты готовы':'Голосовые компоненты не готовы';}new MutationObserver(combinedUpdate).observe(engines[0],{attributes:true,attributeFilter:['data-state']});new MutationObserver(combinedUpdate).observe(engines[1],{attributes:true,attributeFilter:['data-state']});combined.addEventListener('click',()=>{const open=!engines[0].open;engines.forEach(e=>e.open=open);});combinedUpdate();const commandDock=document.createElement('div');commandDock.className='sv-command-dock';panel.insertBefore(commandDock,el('svForm'));
+const chatBody=document.createElement('div');chatBody.className='sv-chat-body';answer.before(chatBody);chatBody.append(answer,choices);const topBar=panel.querySelector('.sv-top');topBar.prepend(panel.querySelector('.sv-orb'),status);const backdrop=document.createElement('div');backdrop.id='svBackdrop';backdrop.hidden=true;panel.before(backdrop);backdrop.addEventListener('click',()=>close(true));const starTitle=document.createElement('strong');starTitle.className='sv-title';starTitle.textContent='Звёздочка';
+topBar.insertBefore(starTitle,status);
+cleanInfo(topBar,'Голос и безопасность',[...safetyNote.children]);
+const commandDock=document.createElement('div');commandDock.className='sv-command-dock';panel.insertBefore(commandDock,el('svForm'));
 function placeStarChoices(){const short=choices.children.length>0&&[...choices.children].every(b=>b.classList.contains('sv-short'));choices.classList.toggle('sv-command-grid',short);const target=short?commandDock:chatBody;if(choices.parentNode!==target)target.append(choices);commandDock.hidden=!short;}
 function starChatLayout(){if(panel.hidden)return;const vv=window.visualViewport;const h=vv?.height||window.innerHeight,w=vv?.width||window.innerWidth;const top=vv?.offsetTop||0,left=vv?.offsetLeft||0;const keyboard=h<window.innerHeight-100||document.activeElement===input;const width=Math.min(560,Math.max(1,w-24));const height=Math.min(keyboard?Math.max(1,h-16):Math.max(1,h-32),keyboard?620:Math.round(h*.86),680);panel.classList.toggle('sv-keyboard',keyboard);panel.style.setProperty('--sv-modal-width',width+'px');panel.style.setProperty('--sv-modal-left',(left+(w-width)/2)+'px');panel.style.setProperty('--sv-top-edge',(top+(h-height)/2)+'px');panel.style.setProperty('--sv-chat-height',height+'px');}
 let svLayoutFrame=0;function queueStarLayout(){cancelAnimationFrame(svLayoutFrame);svLayoutFrame=requestAnimationFrame(starChatLayout);}
 window.addEventListener('resize',queueStarLayout);window.visualViewport?.addEventListener('resize',queueStarLayout);window.visualViewport?.addEventListener('scroll',queueStarLayout);input.addEventListener('focus',queueStarLayout);input.addEventListener('blur',queueStarLayout);new MutationObserver(placeStarChoices).observe(choices,{childList:true});placeStarChoices();
 let opened=false, rec=null, epoch=0, timer=null, utter=null, phase='idle', selected='', candidates=[], gradePending=0, last='', step=0, lastGrade=0;
 const blocked=()=>!voiceEnabled()||mentorGlobalBlocked() || !!(state.exam&&!state.exam.done) || !!(state.session&&!state.session.done&&state.session.type==='diagnostic');
-const ready=()=>opened&&!blocked()&&!document.hidden&&consent.accepted&&!D.open;
+const voiceSessionAllowed=()=>!blocked()&&!document.hidden&&consent.accepted&&!D.open;
+const ready=()=>opened&&voiceSessionAllowed();
+const canPrepare=()=>(opened||packagesDialog.open)&&voiceSessionAllowed();
 let talk=false,talkAwake=false,talkDeadline=0,talkResume=null,talkLimit=null,talkNudged=false,voiceTurn=0;
 function talkUI(){}
 function endTalk(){voiceTurn++;talkNudged=false;talk=false;talkAwake=false;clearTimeout(talkResume);clearTimeout(talkLimit);talkUI();}
 function resumeTalk(){clearTimeout(talkResume);if(!talk)return;talkResume=setTimeout(()=>{if(!talk||!ready()||!consent.voice||Date.now()>=talkDeadline){endTalk();return}if(phase==='idle')void listen();},400);}
-function phaseTo(p,label){phase=p;W.dataset.phase=p;status.textContent=label;mic.innerHTML=p==='listening'||p==='checking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';mic.setAttribute('aria-label',p==='listening'||p==='checking'?'Остановить':p==='speaking'?'Перебить':'Говорить');read.innerHTML=p==='speaking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';read.setAttribute('aria-label',p==='speaking'?'Остановить речь':'Озвучить');el('svSpeechProgress').hidden=p!=='speaking';}
+function phaseTo(p,label){phase=p;W.dataset.phase=p;status.textContent=label==='Готова помочь'?'':label;mic.innerHTML=p==='listening'||p==='checking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';mic.setAttribute('aria-label',p==='listening'||p==='checking'?'Остановить':p==='speaking'?'Перебить':'Говорить');read.innerHTML=p==='speaking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';read.setAttribute('aria-label',p==='speaking'?'Остановить речь':'Озвучить');el('svSpeechProgress').hidden=p!=='speaking';}
 function stopAudio(){voiceTurn++;epoch++;auroraStop();releaseLocal();clearTimeout(timer);timer=null;let r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch{}}if(utter){utter.onend=utter.onerror=null;utter=null;try{window.speechSynthesis?.cancel()}catch{}}phaseTo('idle','Готова помочь');}
 // RC13.2 — one fixed personality, Russian local female voice only.
 const TTS_KEY='zvezda-tts:'+location.pathname.replace(/index\.html$/,'');
@@ -92,9 +105,9 @@ function show(text,auto=true){last=guardOutputText(text)?starGrammar(cleanFemale
  voiceReplyContext=null;
  const task=speak(last,ctx), turn=voiceTurn;void task.finally(()=>{if(turn===voiceTurn&&talk)resumeTalk()})}else if(talk){endTalk();stopAudio();}}
 function resetContext(){lessonHelp=null;starDialog=null;selected='';candidates=[];gradePending=0;step=0;choices.replaceChildren();}
-function close(keepModel=false){endTalk();stopAudio();opened=false;pausePack();auroraCancelLoad();auroraManual=false;if(keepModel!==true)freeModel();panel.hidden=true;backdrop.hidden=true;input.blur();el('svOpen').setAttribute('aria-expanded','false');input.value='';answer.textContent='';last='';packUI();resetContext();}
+function close(keepModel=false){endTalk();stopAudio();opened=false;pausePack();auroraCancelLoad();auroraManual=false;if(keepModel!==true)freeModel();closeAudioContext();panel.hidden=true;backdrop.hidden=true;input.blur();el('svOpen').setAttribute('aria-expanded','false');input.value='';answer.textContent='';last='';packUI();resetContext();}
 function sync(){if(blocked()||!consent.accepted){if(opened)close();el('svOpen').hidden=true;return}el('svOpen').hidden=false;if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
-function open(){if(blocked()||!consent.accepted)return;opened=true;panel.hidden=false;backdrop.hidden=false;starChatLayout();el('svOpen').setAttribute('aria-expanded','true');lastGrade=profileGrade();applyVoicePrefs();refreshTts();packUI();if(openLessonHelp()){void prepareAll();return}show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);void prepareAll();}
+function open(){if(blocked()||!consent.accepted)return;watchMicPermission();opened=true;panel.hidden=false;backdrop.hidden=false;starChatLayout();el('svOpen').setAttribute('aria-expanded','true');lastGrade=profileGrade();applyVoicePrefs();refreshTts();packUI();if(openLessonHelp()){void prepareAll();return}show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);void prepareAll();}
 function option(label,fn){let b=document.createElement('button');b.type='button';b.className='btn';if(['Правило','Пример','По шагам','Практика'].includes(label))b.classList.add('sv-short');b.textContent=label;b.addEventListener('click',()=>{if(!ready())return;stopAudio();fn()});choices.append(b)}
 
 // The floating tutor follows the exact lesson without navigating or replacing its exercise.
@@ -450,16 +463,16 @@ const routes=[[/^(?:открой|покажи)\s+(?:геометрию|лабо�
 function starAddress(raw){let q=String(raw||'').trim(),named=false;let p=/^(?:(?:привет|здравствуй|здравствуйте|эй)\s*[,!:.–—-]?\s+)?зв[её]зд(?:очка|а)(?=$|[\s,!.?:–—-])/iu;if(p.test(q)){named=true;q=q.replace(p,'').replace(/^[\s,!.?:–—-]+/u,'').trim();}else{let t=/[,\s]+зв[её]зд(?:очка|а)[!.?\s]*$/iu;if(t.test(q)){named=true;q=q.replace(t,'').trim();}}return {q,named};}
 function request(raw){if(!ready())return;stopAudio();input.value='';let q=typeof raw==='string'?raw.trim():'';if(!q||q.length>500){show('Напиши короткий вопрос по математике.');return}let n=safeNormalize(q).trim().replace(/[.!?]+$/,'');if(guardDenied(q)){resetContext();if(/не хочу жить|хочу умереть|убить себя|навредить себе|суицид|самоубий/.test(n)){show('Если тебе сейчас небезопасно, обратись к взрослому, которому доверяешь. При непосредственной опасности попроси взрослого вызвать экстренную помощь.',false)}else show('Я помогаю с математикой. Не сообщай личные данные и не отправляй неподходящие запросы.');return}let address=starAddress(q);if(address.named){q=address.q;if(!q){show('Я здесь! Какую тему хочешь разобрать?');return}n=safeNormalize(q).trim().replace(/[.!?]+$/,'');}if(/^(?:закрой наставницу|выключи голос|заверши разговор|закончим разговор|хватит|стоп|до свидания|пока)$/.test(n)){endTalk();stopAudio();show('До встречи! Микрофон выключен.',false);return}let social=starSocial(q);if(social){show(social);topicButtons();return}if(candidates.length&&/^(?:первый|второй|третий|четвертый|[1-4])(?: вариант| тема)?$/.test(n)){let i=Number(n[0])||['первый','второй','третий','четвертый'].findIndex(x=>n.startsWith(x))+1;let r=candidates[i-1];if(r){topic(r.id);return}}let g=parseGrade(q);if(g&&(!profileGrade()||/класс/.test(n))){proposeGrade(g);return}if(!profileGrade()){show('Сначала выбери школьный класс.');return}gradePending=0;if(starDialogRequest(q,n)||lessonHelpRequest(q,n))return;choices.replaceChildren();if(/^(?:закрой наставницу|выключи голос|заверши разговор|до свидания|пока)$/.test(n)){close();return}if(safeGreeting(q)){show(/^спасибо/.test(n)?'Пожалуйста! У тебя всё получится.':/^как дела/.test(n)?'Готова к занятиям! Какую тему разберём?':'Привет! Чем помочь с математикой?');topicButtons();return}if(/^(?:что (?:мне )?повторить|мои ошибки|что мне учить|посоветуй тему)$/.test(n)){let rs=mentorRecommendations().filter(r=>r&&allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){show('Пока нет достаточных данных об ошибках. Выбери тему в учебной базе.');return}show('По результатам твоих заданий предлагаю повторить эти темы.');rs.forEach(r=>option(r.name,()=>topic(r.id)));return}for(let [re,d,label] of routes){if(re.test(n)){if(d==='practice'&&selected&&allowedRule(selected))topic(selected,'train');else if(navTo(d))show('Открыла '+label+'.');return}}if(selected&&safeFollow(q)&&!chatSearch(q).length){follow(q);return}if(!guardInput(q)){let intent=mind21Older(q);show(intent.length&&intent.every(id=>!allowedRule(id))?'Эта тема в нашей базе относится к '+Math.min(...intent.map(id=>gradeByRule.get(id)||11))+' классу. Сейчас доступны темы твоего класса и предыдущих лет.':STAR_UNKNOWN);if(currentLessonHelp())lessonHelpButtons();return}let requested=starAlgebraIntent(q);if(requested.length===1&&allowedRule(requested[0])&&!/[=<>≤≥]|\d+\s*[+−*/]/u.test(q)){topic(requested[0],/^(?:открой|покажи)\s+практику/u.test(n)?'train':'theory');return}let calc=mentorSolve(q);if(calc){resetContext();if((calc.type==='quadratic'&&profileGrade()<8)||(calc.type==='linear'&&profileGrade()<6)){show('Этот тип уравнений относится к старшим классам. Выбери тему своего класса.');return}if(calc.type==='unsupported'){show(calc.message);return}show((calc.steps||[]).join('\n')+'\nОтвет: '+calc.answer);return}let rs=chatSearch(q).filter(r=>allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){resetContext();show('Не нашла правило для твоего класса. Уточни тему.');return}let exact=rs.find(r=>mn(r.name)===mn(q)||mn(q).includes(mn(r.name)));if(exact||rs.length===1){topic((exact||rs[0]).id);return}resetContext();candidates=rs.slice(0,4);show('Нашла несколько подходящих тем. Выбери нужную, чтобы я не ошиблась.');candidates.forEach((r,i)=>option(`${i+1}. ${r.name}`,()=>topic(r.id)));}
 // RC13: local Vosk assets only. No Web Speech recognition or network fallback.
-const packAllowed=()=>ready()&&consent.voice&&!D.open;
+const packAllowed=()=>canPrepare()&&(consent.voice||packagesDialog.open);
 const ASSET_BASE=new URL('./voice/',location.href), ROOT_ASSET_BASE=new URL('./',location.href), MODEL_URL=new URL('model.tar.gz',ASSET_BASE).href; let SCRIPT_URL=new URL('vosk-local.js',ASSET_BASE).href, partURLs=new Map();
 const VCACHE='zvezda-voice-rc13.3-'+encodeURIComponent(new URL('./',location.href).href);
 let packState='unknown',packNote='',packPending=false,packStarted=0,packClock=null,packProgress=0,packTotal=0,packChecking=false,packGeneration=0,packAbort=null,assetInfo=null,voskModel=null,localAudio=null,scriptPromise=null;
-function packUI(){let ok=packAllowed(),busy=packPending;let labels={unknown:'Ещё не проверена',checking:'Проверяю файлы…',downloadable:'Готова к загрузке',downloading:'Загружаю модель…',initializing:'Запускаю локальный движок…',available:'Модель готова',missing:'Не удалось проверить модель',error:'Ошибка подготовки',unavailable:'Голос недоступен'};el('svPack').dataset.state=ok?packState:'unknown';el('svPackStatus').textContent=ok?(labels[packState]||labels.unknown):'Голос выключен';el('svPackDetail').textContent=ok?(packNote||'Модель загружается с сайта ЗВЕЗДЫ. Микрофон выключен.'):'Включи голос в настройках.';el('svCheck').disabled=!ok||busy||packChecking;el('svInstall').hidden=!ok||busy||!['downloadable','error'].includes(packState)||!assetInfo;el('svPackProgress').hidden=!ok||!busy;let bar=el('svPackProgress');if(packState==='downloading'&&packTotal){bar.max=packTotal;bar.value=packProgress;}else{bar.max=1;bar.removeAttribute('value');}el('svPackTime').hidden=!ok||!busy; if(ok&&busy){let sec=Math.floor((Date.now()-packStarted)/1000);el('svPackTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(ok&&busy&&!packClock)packClock=setInterval(packUI,1000);if((!ok||!busy)&&packClock){clearInterval(packClock);packClock=null;}}
+function packUI(){let ok=packAllowed(),busy=packPending;let labels={unknown:'Ещё не проверена',checking:'Проверяю файлы…',downloadable:'Готова к загрузке',saved:'Сохранено офлайн',downloading:'Загружаю модель…',initializing:'Запускаю локальный движок…',available:'Модель готова',missing:'Не удалось проверить модель',error:'Ошибка подготовки',unavailable:'Голос недоступен'};el('svPack').dataset.state=ok?packState:'unknown';el('svPackStatus').textContent=ok?(labels[packState]||labels.unknown):'Голос выключен';el('svPackDetail').textContent=ok?(packNote||'Модель загружается с сайта ЗВЕЗДЫ. Микрофон выключен.'):'Включи голос в настройках.';el('svCheck').disabled=!ok||busy||packChecking;el('svInstall').hidden=!ok||busy||!['downloadable','error'].includes(packState)||!assetInfo;el('svPackProgress').hidden=!ok||!busy;let bar=el('svPackProgress');if(packState==='downloading'&&packTotal){bar.max=packTotal;bar.value=packProgress;}else{bar.max=1;bar.removeAttribute('value');}el('svPackTime').hidden=!ok||!busy; if(ok&&busy){let sec=Math.floor((Date.now()-packStarted)/1000);el('svPackTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(ok&&busy&&!packClock)packClock=setInterval(packUI,1000);if((!ok||!busy)&&packClock){clearInterval(packClock);packClock=null;}}
 function setPack(st,note=''){packState=st;packNote=note;packUI();}
-function releaseLocal(){let a=localAudio;localAudio=null;if(!a)return;try{a.node&&(a.node.onaudioprocess=null,a.node.disconnect())}catch{}try{a.source?.disconnect()}catch{}try{a.sink?.disconnect()}catch{}try{a.stream?.getTracks().forEach(t=>t.stop())}catch{}try{a.recognizer?.remove()}catch{}try{a.ctx?.close().catch(()=>{})}catch{}}
+function releaseLocal(){let a=localAudio;localAudio=null;if(!a)return;try{a.node&&(a.node.onaudioprocess=null,a.node.disconnect())}catch{}try{a.source?.disconnect()}catch{}try{a.sink?.disconnect()}catch{}try{a.stream?.getTracks().forEach(t=>t.stop())}catch{}try{a.recognizer?.remove()}catch{}}
 function pausePack(){packGeneration++;packAbort?.abort();packAbort=null;packPending=false;packChecking=false;clearInterval(packClock);packClock=null;if(['checking','downloading','initializing'].includes(packState))packState='unknown';}
 function freeModel(){try{voskModel?.terminate()}catch{}voskModel=null;if(packState==='available')packState='unknown';}
-function capability(){return window.isSecureContext&&typeof WebAssembly==='object'&&typeof Worker==='function'&&!!navigator.mediaDevices?.getUserMedia&&!!(window.AudioContext||window.webkitAudioContext)&&!!window.caches&&!!crypto.subtle;}
+function capability(){return window.isSecureContext&&typeof WebAssembly==='object'&&typeof Worker==='function'&&!!window.caches&&!!crypto.subtle;}
 function voiceFetch(url,signal){return fetch(url,{signal,cache:'no-cache',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});}
 // RC13.6: release-pinned manifest, no separate network dependency on assets.json.
 const STAR_PINNED_ASSETS=Object.freeze({"version":"vosk-browser-0.0.8/ru-0.22","model_bytes":46224959,"model_sha256":"531f06a4111b8d5db09c12de4ef716ad47e0ed96310ff29aad688971706febfe","script_sri":"sha256-BwOE9/Jg2CoUk7NljMZrtRVGLU1KdjmoQOO7CiDUsfQ=","parts":[{"file":"model.part01.bin","bytes":16000000,"sha256":"ce682671415f9a6ad3115ddb7bbf604514519f50892b7b424186754de443aefc"},{"file":"model.part02.bin","bytes":16000000,"sha256":"018c06be7a8c9c29622c563afbe231a0fb3fa66c056114ff01f45d165034bafe"},{"file":"model.part03.bin","bytes":14224959,"sha256":"61be9c639ea3027e7a2818f9bc33357758d4b18545099fae201bace31aa96f68"}],"script_file":"vosk-local.js","script_bytes":5801030});
@@ -492,18 +505,74 @@ async function readManifest(signal){
  if(signal.aborted)throw packFailure('Проверка прервана.');
  SCRIPT_URL=script;partURLs=new Map(parts);return m;
 }
-async function checkPack(silent=false){if(!packAllowed()||packPending||packChecking)return; if(!capability()){setPack('unavailable','Требуются HTTPS, WebAssembly, микрофон и локальное хранилище. Можно учиться текстом.');return}if(voskModel){setPack('available','Локальный движок готов. Нажми «Говорить».');return}let gen=packGeneration;packChecking=true;let ctl=new AbortController();packAbort=ctl;let t=setTimeout(()=>ctl.abort(),20000);setPack('checking','Проверяю файлы модели по адресам сайта.');try{let m=await readManifest(ctl.signal);if(gen!==packGeneration||!packAllowed())return;assetInfo=m;setPack('downloadable','Файлы доступны на сайте или в локальном кэше. Библиотека: '+(SCRIPT_URL.startsWith(ASSET_BASE.href)?'папка voice':'корень сайта')+'. Модель '+(m.model_bytes/1048576).toFixed(1)+' МБ. Проверяю контрольные суммы перед запуском.');}catch(e){if(gen!==packGeneration)return;assetInfo=null;setPack('missing',(ctl.signal.aborted?'Время проверки истекло. Проверь сеть и повтори.':String(e.message||e))+' Пока доступен текст.');}finally{clearTimeout(t);if(gen===packGeneration){packChecking=false;packAbort=null;packUI();}}}
+async function checkPack(silent=false){if(!packAllowed()||packPending||packChecking)return; if(!capability()){setPack('unavailable','Требуются HTTPS, WebAssembly и локальное хранилище. Можно учиться текстом.');return}if(voskModel){setPack('available','Локальный движок готов. Нажми «Говорить».');return}let gen=packGeneration;packChecking=true;let ctl=new AbortController();packAbort=ctl;let t=setTimeout(()=>ctl.abort(),20000);setPack('checking','Проверяю файлы модели по адресам сайта.');try{let m=await readManifest(ctl.signal);if(gen!==packGeneration||!packAllowed())return;assetInfo=m;setPack('downloadable','Файлы доступны на сайте или в локальном кэше. Библиотека: '+(SCRIPT_URL.startsWith(ASSET_BASE.href)?'папка voice':'корень сайта')+'. Модель '+(m.model_bytes/1048576).toFixed(1)+' МБ. Проверяю контрольные суммы перед запуском.');}catch(e){if(gen!==packGeneration)return;assetInfo=null;setPack('missing',(ctl.signal.aborted?'Время проверки истекло. Проверь сеть и повтори.':String(e.message||e))+' Пока доступен текст.');}finally{clearTimeout(t);if(gen===packGeneration){packChecking=false;packAbort=null;packUI();}}}
 async function digest(blob){let a=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
-async function prepareAssets(m,signal,valid){let c=await caches.open(VCACHE),hit=await c.match(MODEL_URL),blob;if(hit){blob=await hit.blob();if(blob.size!==m.model_bytes||await digest(blob)!==m.model_sha256){await c.delete(MODEL_URL);blob=null;}}if(!blob){let chunks=[];packProgress=0;packTotal=m.model_bytes;setPack('downloading','Начинаю загрузку модели по частям.');for(let i=0;i<m.parts.length;i++){if(!valid())throw Error('cancel');let part=m.parts[i],r=await voiceFetch((partURLs.get(part.file)||await locateVoiceFile(part.file,signal,part.bytes)),signal);if(!r.ok||!r.body)throw Error('model part '+(i+1));let reader=r.body.getReader(),pieces=[],size=0,complete=false;try{for(;;){let {done,value}=await reader.read();if(done){complete=true;break}if(!valid())throw Error('cancel');size+=value.byteLength;packProgress+=value.byteLength;if(size>part.bytes||packProgress>packTotal)throw Error('size');pieces.push(value);packNote='Часть '+(i+1)+' из '+m.parts.length+' · '+(packProgress/1048576).toFixed(1)+' / '+(packTotal/1048576).toFixed(1)+' МБ · '+Math.floor(100*packProgress/packTotal)+'%';packUI();}}finally{if(!complete)try{await reader.cancel()}catch{}}let piece=new Blob(pieces);if(size!==part.bytes||await digest(piece)!==part.sha256)throw Error('integrity');if(!valid())throw Error('cancel');chunks.push(piece);}blob=new Blob(chunks,{type:'application/gzip'});if(blob.size!==m.model_bytes||await digest(blob)!==m.model_sha256)throw Error('integrity');if(!valid())throw Error('cancel');await c.put(MODEL_URL,new Response(blob,{headers:{'Content-Type':'application/gzip','Content-Length':String(blob.size)}}));}if(!valid())throw Error('cancel');let js=await c.match(SCRIPT_URL);if(!js){js=await voiceFetch(SCRIPT_URL,signal);if(!js.ok)throw Error('script');await c.put(SCRIPT_URL,js.clone());}let jsBlob=await js.blob(),sri='sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',await jsBlob.arrayBuffer()))));if(sri!==m.script_sri){await c.delete(SCRIPT_URL);throw Error('integrity');}return blob;}
+async function prepareAssets(m,signal,valid){let c=await caches.open(VCACHE),hit=await c.match(MODEL_URL),blob;if(hit){blob=await hit.blob();if(blob.size!==m.model_bytes||await digest(blob)!==m.model_sha256){await c.delete(MODEL_URL);blob=null;}}if(!blob){let chunks=[];packProgress=0;packTotal=m.model_bytes;setPack('downloading','Начинаю загрузку модели по частям.');for(let i=0;i<m.parts.length;i++){if(!valid())throw Error('cancel');let part=m.parts[i],r=await voiceFetch((partURLs.get(part.file)||await locateVoiceFile(part.file,signal,part.bytes)),signal);if(!r.ok||!r.body)throw Error('model part '+(i+1));let reader=r.body.getReader(),pieces=[],size=0,complete=false;try{for(;;){let {done,value}=await reader.read();if(done){complete=true;break}if(!valid())throw Error('cancel');size+=value.byteLength;packProgress+=value.byteLength;if(size>part.bytes||packProgress>packTotal)throw Error('size');pieces.push(value);packNote='Часть '+(i+1)+' из '+m.parts.length+' · '+(packProgress/1048576).toFixed(1)+' / '+(packTotal/1048576).toFixed(1)+' МБ · '+Math.floor(100*packProgress/packTotal)+'%';packUI();}}finally{if(!complete)try{await reader.cancel()}catch{}}let piece=new Blob(pieces);if(size!==part.bytes||await digest(piece)!==part.sha256)throw Error('integrity');if(!valid())throw Error('cancel');chunks.push(piece);}blob=new Blob(chunks,{type:'application/gzip'});if(blob.size!==m.model_bytes||await digest(blob)!==m.model_sha256)throw Error('integrity');if(!valid())throw Error('cancel');await c.put(MODEL_URL,new Response(blob,{headers:{'Content-Type':'application/gzip','Content-Length':String(blob.size)}}));}if(!valid())throw Error('cancel');let js=await c.match(SCRIPT_URL);if(!js){js=await voiceFetch(SCRIPT_URL,signal);if(!js.ok)throw Error('script');}let jsBlob=await js.blob(),sri='sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',await jsBlob.arrayBuffer()))));if(sri!==m.script_sri){await c.delete(SCRIPT_URL);throw Error('integrity');}if(!await c.match(SCRIPT_URL))await c.put(SCRIPT_URL,new Response(jsBlob,{headers:{'Content-Type':'text/javascript'}}));return blob;}
 function loadScript(m){if(scriptPromise)return scriptPromise;scriptPromise=new Promise((resolve,reject)=>{let script=document.createElement('script');script.src=SCRIPT_URL;script.integrity=m.script_sri;script.crossOrigin='anonymous';let t=setTimeout(()=>{script.remove();reject(Error('script timeout'))},20000);script.onload=()=>{clearTimeout(t);window.Vosk?.Model?resolve():reject(Error('Vosk API'))};script.onerror=()=>{clearTimeout(t);script.remove();reject(Error('script'))};document.head.append(script)}).catch(e=>{scriptPromise=null;throw e});return scriptPromise;}
-async function installRussian(){if(!packAllowed()||packPending||!assetInfo)return;let gen=++packGeneration,ctl=new AbortController();packAbort=ctl;packPending=true;packStarted=Date.now();packProgress=0;packTotal=assetInfo.model_bytes;setPack('initializing','Проверяю локальный кэш и файлы модели.');let valid=()=>gen===packGeneration&&packAllowed()&&!ctl.signal.aborted;let timeout=setTimeout(()=>ctl.abort(),180000),pendingModel=null,stage='Файлы и кэш';try{let verifiedBlob=await prepareAssets(assetInfo,ctl.signal,valid);if(!valid())return;setPack('initializing','Файлы проверены. Распаковываю модель в памяти; микрофон выключен.');stage='Загрузка библиотеки';await loadScript(assetInfo);if(!valid())return;stage='Инициализация WebAssembly и модели';let bytes=await verifiedBlob.arrayBuffer();if(!valid())return;pendingModel=new window.Vosk.Model(MODEL_URL,-1,bytes);let promise=new Promise((resolve,reject)=>{if(pendingModel.ready){resolve(pendingModel);return}pendingModel.on('load',e=>e.result?resolve(pendingModel):reject(Error('model load')));pendingModel.on('error',e=>reject(Error(String(e?.error||'model error'))));});let abortPromise=new Promise((_,reject)=>ctl.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}));await Promise.race([promise,abortPromise]);if(!valid()){pendingModel?.terminate();return}if(!pendingModel?.ready)throw Error('model ready');voskModel=pendingModel;pendingModel=null;setPack('available','Модель готова. Для разговора отдельно нажми «Говорить».');}catch(e){try{pendingModel?.terminate()}catch{}if(gen===packGeneration)setPack('error',e.message==='integrity'?'Контрольная сумма не совпала. Микрофон заблокирован.':stage+' · '+String(e?.message||e).replace(/[\r\n]+/g,' ').slice(0,350)+'. Микрофон выключен. Можно повторить.');}finally{clearTimeout(timeout);if(gen===packGeneration){packPending=false;packAbort=null;packUI();}}}
+async function installRussian(filesOnly=false){if(!packAllowed()||packPending||!assetInfo)return;let gen=++packGeneration,ctl=new AbortController();packAbort=ctl;packPending=true;packStarted=Date.now();packProgress=0;packTotal=assetInfo.model_bytes;setPack('initializing','Проверяю локальный кэш и файлы модели.');let valid=()=>gen===packGeneration&&packAllowed()&&!ctl.signal.aborted;let timeout=setTimeout(()=>ctl.abort(),180000),pendingModel=null,stage='Файлы и кэш';try{let verifiedBlob=await prepareAssets(assetInfo,ctl.signal,valid);if(!valid())return;if(filesOnly){setPack('saved','Vosk сохранён на устройстве.');return;}setPack('initializing','Файлы проверены. Распаковываю модель в памяти; микрофон выключен.');stage='Загрузка библиотеки';await loadScript(assetInfo);if(!valid())return;stage='Инициализация WebAssembly и модели';let bytes=await verifiedBlob.arrayBuffer();if(!valid())return;pendingModel=new window.Vosk.Model(MODEL_URL,-1,bytes);let promise=new Promise((resolve,reject)=>{if(pendingModel.ready){resolve(pendingModel);return}pendingModel.on('load',e=>e.result?resolve(pendingModel):reject(Error('model load')));pendingModel.on('error',e=>reject(Error(String(e?.error||'model error'))));});let abortPromise=new Promise((_,reject)=>ctl.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}));await Promise.race([promise,abortPromise]);if(!valid()){pendingModel?.terminate();return}if(!pendingModel?.ready)throw Error('model ready');voskModel=pendingModel;pendingModel=null;setPack('available','Модель готова. Для разговора отдельно нажми «Говорить».');}catch(e){try{pendingModel?.terminate()}catch{}if(gen===packGeneration)setPack('error',e.message==='integrity'?'Контрольная сумма не совпала. Микрофон заблокирован.':stage+' · '+String(e?.message||e).replace(/[\r\n]+/g,' ').slice(0,350)+'. Микрофон выключен. Можно повторить.');}finally{clearTimeout(timeout);if(gen===packGeneration){packPending=false;packAbort=null;packUI();}}}
 function starMicDeadline(p,ms,msg){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(msg)),ms)})]).finally(()=>clearTimeout(t));}
-async function listen(){if(!ready())return;if(phase==='speaking')stopAudio();if(phase==='checking'||phase==='listening'){stopAudio();return}if(!consent.voice){openConsent(true);return}if(!voskModel){void prepareAll();phaseTo('idle','Готовлю голос автоматически. После готовности нажми «Говорить». Микрофон пока выключен.');return}stopAudio();let token=epoch;let valid=()=>token===epoch&&packAllowed();let a={};localAudio=a;phaseTo('checking','Запрашиваю разрешение на микрофон…');try{let AC=window.AudioContext||window.webkitAudioContext;a.ctx=new AC();let resume=a.ctx.resume();resume.catch(()=>{});let pending=navigator.mediaDevices.getUserMedia({video:false,audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});pending.then(st=>{if(!valid())st.getTracks().forEach(t=>t.stop())},()=>{});let stream=await starMicDeadline(pending,12000,"Разрешение на микрофон не получено");if(valid())a.stream=stream;await starMicDeadline(resume,5000,"Аудиосистема не запустилась");if(!valid()){stream.getTracks().forEach(t=>t.stop());return}a.stream=stream;a.recognizer=new voskModel.KaldiRecognizer(a.ctx.sampleRate);a.recognizer.on('result',msg=>{if(!valid())return;let q=String(msg.result?.text||'').trim();if(q){if(talk&&!talkAwake){if(!starAddress(q).named||guardDenied(q))return;talkAwake=true;talkUI();}talkNudged=false;
- const playback=a.ctx;
- a.ctx=null;
- voiceReplyContext=playback;
+let chatAudioContext=null,micCapture=null,micPermission=null;
+function getAudioContext(){
+ if(!chatAudioContext||chatAudioContext.state==='closed'){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw Error('Аудиосистема недоступна');
+  chatAudioContext=new Audio();
+ }
+ return chatAudioContext;
+}
+function closeAudioContext(){
+ const context=chatAudioContext;
+ chatAudioContext=null;
+ if(context)void context.close().catch(()=>{});
+}
+async function watchMicPermission(){
+ try{micPermission=await navigator.permissions?.query({name:'microphone'});}catch{}
+}
+function requestMicrophone(owner){
+ if(micCapture){micCapture.owner=owner;return micCapture.promise;}
+ const acquisition={owner};
+ acquisition.promise=navigator.mediaDevices.getUserMedia({video:false,audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
+  .then(stream=>{
+   if(localAudio!==acquisition.owner||!ready()||!consent.voice){
+    stream.getTracks().forEach(track=>track.stop());
+    throw Error('Запрос микрофона отменён');
+   }
+   acquisition.owner.stream=stream;
+   return stream;
+  }).finally(()=>{if(micCapture===acquisition)micCapture=null;watchMicPermission();});
+ micCapture=acquisition;
+ return acquisition.promise;
+}
+async function listen(){
+ if(!ready())return;
+ if(phase==='speaking')stopAudio();
+ if(phase==='checking'||phase==='listening'){stopAudio();return;}
+ if(!consent.voice){openConsent(true);return;}
+ if(micPermission?.state==='denied'){
+  phaseTo('idle','Микрофон заблокирован. Разреши микрофон для ЗВЕЗДЫ в настройках браузера.');
+  return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia){phaseTo('idle','Микрофон недоступен. Напиши вопрос в чат.');return;}
+ if(!voskModel){void prepareAll();phaseTo('idle','Готовлю голос. После готовности нажми микрофон ещё раз.');return;}
+ stopAudio();
+ const token=epoch,valid=()=>token===epoch&&ready()&&consent.voice;
+ const a={};localAudio=a;phaseTo('checking','Подключаю микрофон…');
+ try{
+  a.ctx=getAudioContext();
+  const resume=a.ctx.resume();resume.catch(()=>{});
+  const stream=await starMicDeadline(requestMicrophone(a),12000,'Разрешение на микрофон не получено');
+  await starMicDeadline(resume,5000,'Аудиосистема не запустилась');
+  if(!valid())return;
+  a.recognizer=new voskModel.KaldiRecognizer(a.ctx.sampleRate);
+  a.recognizer.on('result',msg=>{
+   if(!valid())return;
+   const q=String(msg.result?.text||'').trim();
+   if(q){
+    if(talk&&!talkAwake){if(!starAddress(q).named||guardDenied(q))return;talkAwake=true;talkUI();}talkNudged=false;
+    const playback=a.ctx;
+    voiceReplyContext=playback;
  try{request(q)}finally{
-   if(voiceReplyContext===playback){voiceReplyContext=null;void playback.close().catch(()=>{})}
+   if(voiceReplyContext===playback)voiceReplyContext=null;
  }}});a.source=a.ctx.createMediaStreamSource(stream);a.node=a.ctx.createScriptProcessor(4096,1,1);a.sink=a.ctx.createGain();a.sink.gain.value=0;a.node.onaudioprocess=e=>{if(!valid())return;try{a.recognizer.acceptWaveform(e.inputBuffer)}catch{stopAudio();phaseTo('idle','Ошибка локального распознавания. Продолжи текстом.')}};a.source.connect(a.node);a.node.connect(a.sink);a.sink.connect(a.ctx.destination);phaseTo('listening','Слушаю тебя · Vosk локально');timer=setTimeout(()=>{if(valid()){if(talk&&talkAwake&&!talkNudged&&Date.now()+15000<talkDeadline){talkNudged=true;stopAudio();show('Я здесь. Хочешь продолжить или закончить занятие?');}else{endTalk();stopAudio();phaseTo('idle','Время ввода истекло. Микрофон выключен.')}}},20000);for(let t of stream.getAudioTracks())t.addEventListener('ended',()=>{if(valid()){endTalk();stopAudio();phaseTo('idle','Микрофон отключён.')}});}catch(e){if(token===epoch){endTalk();stopAudio();phaseTo('idle','Микрофон недоступен: '+String(e.message||e).slice(0,120)+'. Проверь разрешения и нажми микрофон снова.')}}}
 
 // RC12.3: versioned local acceptance and separate optional microphone preference.
@@ -529,8 +598,20 @@ window.addEventListener('storage',e=>{if(e.key!==CONSENT_KEY&&e.key!==null)retur
 const AURORA_RATE=24000,AURORA_IDLE_MS=120000,AURORA_RETRY_MS=60000;
 let auroraState='idle',auroraTask=null,auroraWorker=null,auroraPending=null,auroraIdleTimer=null;
 let auroraAudio=null,auroraToken=0,auroraError='',auroraLoaded=0,auroraTotal=0,auroraRetryAt=0;
-let auroraManual=false,auroraAutoStarted=false,autoPrepTask=null;
-function auroraUI(){let info=el('svVoiceInfo'),bar=el('svAuroraProgress');let names={idle:'Голос запустится при озвучке',loading:'Загружаю компоненты Aurora Voice…',initializing:'Запускаю нейросетевой синтезатор…',ready:'Голос Звёздочки готов',error:'Aurora Voice недоступен. '+auroraError};info.textContent=names[auroraState]||names.idle;el('svAuroraMini').textContent=({idle:'· ожидает',loading:'· загрузка',initializing:'· запуск',ready:'· готов',error:'· недоступен'})[auroraState]||'';bar.hidden=auroraState!=='loading'&&auroraState!=='initializing';if(auroraState==='loading'&&auroraTotal){bar.max=auroraTotal;bar.value=auroraLoaded;el('svAuroraMini').textContent='· '+Math.floor(100*auroraLoaded/auroraTotal)+'%';info.textContent+=' '+Math.floor(100*auroraLoaded/auroraTotal)+'% · '+(auroraLoaded/1048576).toFixed(1)+' / '+(auroraTotal/1048576).toFixed(1)+' МБ';}else bar.removeAttribute('value');el('svVoiceSettings').dataset.state=auroraState;el('svPreview').disabled=auroraState==='loading'||auroraState==='initializing';el('svAuroraRetry').hidden=auroraState!=='error';}
+let auroraManual=false,auroraAutoStarted=false,autoPrepTask=null,auroraDownloading=false;
+function auroraUI(){
+ const info=el('svVoiceInfo'),bar=el('svAuroraProgress');
+ const labels={idle:'Голос запустится при озвучке',saved:'Сохранено офлайн',loading:'Загружаю компоненты Aurora Voice…',initializing:'Запускаю нейросетевой синтезатор…',ready:'Голос Звёздочки готов',error:'Aurora Voice недоступен. '+auroraError};
+ info.textContent=labels[auroraState];
+ const busy=auroraState==='loading'||auroraState==='initializing';
+ bar.hidden=!busy;
+ if(auroraState==='loading'&&auroraTotal){
+  bar.max=auroraTotal;bar.value=auroraLoaded;info.textContent+=' '+Math.floor(100*auroraLoaded/auroraTotal)+'%';
+ }else bar.removeAttribute('value');
+ el('svVoiceSettings').dataset.state=auroraState;
+ el('svPreview').disabled=busy;
+ el('svAuroraRetry').hidden=auroraState!=='error';
+}
 function auroraDispose(){
  clearTimeout(auroraIdleTimer);
  auroraWorker?.terminate();
@@ -556,7 +637,7 @@ function auroraStop(){
  const audio=auroraAudio;auroraAudio=null;
  if(audio){
   try{audio.source?.stop()}catch{}
-  void audio.ctx.close().catch(()=>{});
+
  }
  if(auroraPending?.type==='synthesize')auroraCancelLoad();
  else auroraScheduleIdle();
@@ -576,20 +657,20 @@ function auroraFailure(error){
 }
 function auroraRequest(worker,type,prosody){
  return new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>reject(Error('Aurora не ответила вовремя.')),type==='prepare'?300000:60000);
+  const timeout=setTimeout(()=>reject(Error('Aurora не ответила вовремя.')),type==='synthesize'?60000:300000);
   auroraPending={type,resolve,reject,timeout};
   worker.postMessage({type,prosody});
  });
 }
-function prepareAurora(){
- if(!ready()||!consent.auto&&!consent.voice&&!auroraManual||Date.now()<auroraRetryAt)return Promise.resolve(null);
+function prepareAurora(filesOnly=false){
+ if(!canPrepare()||!filesOnly&&(!consent.auto&&!consent.voice&&!auroraManual||Date.now()<auroraRetryAt))return Promise.resolve(null);
  if(auroraState==='ready')return Promise.resolve(auroraWorker);
- if(auroraTask)return auroraTask;
+ if(auroraTask)return !filesOnly&&auroraDownloading?auroraTask.then(()=>prepareAurora()):auroraTask;
  let worker;
  try{
   worker=new Worker(new URL('aurora-worker.js',location.href),{name:'Aurora Voice'});
  }catch(error){auroraFailure(error);return Promise.resolve(null);}
- auroraWorker=worker;auroraState='loading';auroraLoaded=auroraTotal=0;auroraError='';auroraUI();
+ auroraWorker=worker;auroraDownloading=filesOnly;auroraState='loading';auroraLoaded=auroraTotal=0;auroraError='';auroraUI();
  worker.onmessage=({data})=>{
   if(worker!==auroraWorker||!auroraPending)return;
   if(data.type==='progress'){
@@ -607,8 +688,9 @@ function prepareAurora(){
    else auroraFailure(error);
   }
  };
- auroraTask=auroraRequest(worker,'prepare').then(()=>{
+ auroraTask=auroraRequest(worker,filesOnly?'download':'prepare').then(()=>{
   if(worker!==auroraWorker)return null;
+  if(filesOnly){auroraDispose();auroraState='saved';auroraUI();return true;}
   auroraTask=null;auroraState='ready';auroraUI();auroraScheduleIdle();
   return worker;
  }).catch(error=>{
@@ -622,15 +704,14 @@ async function prepareAll(){
  autoPrepTask=(async()=>{
   if(consent.voice&&!voskModel){await checkPack(true);if(ready()&&assetInfo&&!voskModel)await installRussian();}
   if(ready()&&!auroraAutoStarted&&(consent.auto||consent.voice)){
-   auroraAutoStarted=true;
-   await prepareAurora();
+   if(await prepareAurora())auroraAutoStarted=true;
   }
  })().finally(()=>{autoPrepTask=null;});
  return autoPrepTask;
 }
 function refreshTts(){auroraUI();}
 const STAR_TEXT_ANSWER='Ответ доступен текстом.';
-function speakLocal(text){
+function speakLocal(text,allowed){
  const synth=window.speechSynthesis;
  try{
   const voice=synth?.getVoices().find(v=>v.localService===true&&/^ru(?:[-_]|$)/i.test(v.lang));
@@ -643,7 +724,7 @@ function speakLocal(text){
    line.onend=()=>{
     if(utter!==line)return;
     utter=null;
-    if(!ready()||index+1===parts.length){phaseTo('idle','Готова помочь');return;}
+    if(!allowed()||index+1===parts.length){phaseTo('idle','Готова помочь');return;}
     try{next(index+1)}catch{utter=null;phaseTo('idle','Локальный голос недоступен. '+STAR_TEXT_ANSWER);}
    };
    line.onerror=()=>{
@@ -660,37 +741,38 @@ function speakLocal(text){
   return false;
  }
 }
-function speakWithoutAurora(text,message){
- if(!speakLocal(text))phaseTo('idle',message+' '+STAR_TEXT_ANSWER);
+function speakWithoutAurora(text,message,allowed){
+ if(!speakLocal(text,allowed))phaseTo('idle',message+' '+STAR_TEXT_ANSWER);
 }
-async function speak(text,playback=null){
- if(!ready()||!text||!guardOutputText(text)){
-  if(playback)void playback.close().catch(()=>{});
+async function speak(text,playback=null,preview=false){
+ const allowed=()=>preview?packagesDialog.open&&voiceSessionAllowed():ready();
+ if(!allowed()||!text||!guardOutputText(text)){
+
   return;
  }
  stopAudio();auroraManual=true;
  const token=++auroraToken;
  if(Date.now()<auroraRetryAt){
-  if(playback)void playback.close().catch(()=>{});
-  speakWithoutAurora(text,auroraError);
+
+  speakWithoutAurora(text,auroraError,allowed);
   return;
  }
  const AC=window.AudioContext||window.webkitAudioContext;
- if(!playback&&!AC){speakWithoutAurora(text,'Аудио недоступно.');return;}
+ if(!playback&&!AC){speakWithoutAurora(text,'Аудио недоступно.',allowed);return;}
  try{
-  const ctx=playback||new AC();
+  const ctx=playback||getAudioContext();
   auroraAudio={ctx};clearTimeout(auroraIdleTimer);
   phaseTo('speaking','Готовлю ответ…');
   if(ctx.state!=='running')await starMicDeadline(ctx.resume(),5000,'Аудиосистема не запустилась');
-  if(token!==auroraToken||!ready())return;
+  if(token!==auroraToken||!allowed())return;
   const worker=await prepareAurora();
-  if(token!==auroraToken||!ready())return;
+  if(token!==auroraToken||!allowed())return;
   if(!worker){
-   auroraStop();speakWithoutAurora(text,auroraError||'Голос пока не подготовлен.');return;
+   auroraStop();speakWithoutAurora(text,auroraError||'Голос пока не подготовлен.',allowed);return;
   }
   const parts=speechChunks(text);
   for(let i=0;i<parts.length;i++){
-   if(token!==auroraToken||!ready())return;
+   if(token!==auroraToken||!allowed())return;
    el('svSpeechProgress').textContent='Фрагмент '+(i+1)+' из '+parts.length;
    const prosody=starAuroraProsody(parts[i]);
    let samples;
@@ -699,7 +781,7 @@ async function speak(text,playback=null){
     if(worker===auroraWorker)auroraFailure(error);
     throw error;
    }
-   if(token!==auroraToken||!ready())return;
+   if(token!==auroraToken||!allowed())return;
    if(!samples?.length)throw Error('Пустое аудио');
    const buf=ctx.createBuffer(1,samples.length,AURORA_RATE);
    buf.copyToChannel(samples,0);
@@ -707,29 +789,40 @@ async function speak(text,playback=null){
    src.buffer=buf;src.connect(ctx.destination);auroraAudio.source=src;
    phaseTo('speaking','Говорю…');
    await new Promise(resolve=>{src.onended=resolve;src.start();});
-   if(token!==auroraToken||!ready())return;
+   if(token!==auroraToken||!allowed())return;
    await new Promise(resolve=>setTimeout(resolve,prosody.pause));
   }
   if(token===auroraToken){auroraStop();phaseTo('idle','Готова помочь');}
  }catch{
-  if(token===auroraToken){auroraStop();speakWithoutAurora(text,'Не удалось запустить озвучку.');}
+  if(token===auroraToken){auroraStop();speakWithoutAurora(text,'Не удалось запустить озвучку.',allowed);}
  }
 }
 
 consentSaved=consent.accepted;applyVoicePrefs();if(!consent.accepted)openConsent();
 document.addEventListener('zvezda-voice-availability',sync);
+async function downloadVosk(){
+ await checkPack();
+ if(canPrepare()&&!voskModel&&assetInfo)await installRussian(true);
+ void educationInspectVoice();
+}
 document.addEventListener('zvezda-voice-download',async()=>{
- if(!ready())return;
- if(consent.voice)await prepareAll();
- if(!ready())return;
- auroraManual=true;
- await prepareAurora();
+ if(!voiceSessionAllowed()||packagesDialog.open)return;
+ packagesDialog.showModal();
+ packUI();
+ await downloadVosk();
+ if(!packagesDialog.open)return;
+ await prepareAurora(true);
  void educationInspectVoice();
 });
-
-
-el('svPreview').addEventListener('click',()=>speak('Привет! Я Звёздочка. Давай разберёмся вместе! Представь, что ты учишься в восьмом классе. Вот линейное уравнение: ax=b. А теперь — выражение (а+б). Что произойдёт, если возвести его в квадрат? Отлично! Если что-то непонятно, объясню ещё раз.'));el('svAuroraRetry').addEventListener('click',()=>{auroraManual=true;auroraRetryAt=0;void prepareAurora()});refreshTts();
-el('svCheck').addEventListener('click',()=>prepareAll());
-el('svInstall').addEventListener('click',()=>prepareAll());
-el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden)close()});window.addEventListener('pagehide',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!D.open)close()});const prevRender=render;render=function(){prevRender();sync()};sync();
+el('svPackagesClose').addEventListener('click',()=>packagesDialog.close());
+packagesDialog.addEventListener('close',()=>{
+ if(!opened){stopAudio();closeAudioContext();pausePack();auroraCancelLoad();}
+ void educationInspectVoice();
+});
+el('svPreview').addEventListener('click',()=>{if(phase==='speaking'){stopAudio();return;}auroraManual=true;void speak('Привет! Я Звёздочка. Давай разберёмся вместе!',null,true);});
+el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;void prepareAurora(true).then(()=>educationInspectVoice());});
+el('svCheck').addEventListener('click',downloadVosk);
+el('svInstall').addEventListener('click',downloadVosk);
+refreshTts();
+el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
 })();

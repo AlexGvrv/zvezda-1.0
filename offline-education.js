@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.51 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.52 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.51';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.52';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -323,7 +323,9 @@ async function educationInspectVoice(){
   const names=await caches.keys();
   if(names.includes('zvezda-voice-rc13.3-'+suffix)){
    const cache=await caches.open('zvezda-voice-rc13.3-'+suffix);
-   recognition=!!await cache.match(new URL('voice/model.tar.gz',educationBase));
+   const archive=await cache.match(new URL('voice/model.tar.gz',educationBase));
+   const script=await cache.match(new URL('voice/vosk-local.js',educationBase))||await cache.match(new URL('vosk-local.js',educationBase));
+   recognition=!!(archive&&script);
   }
   if(names.includes('zvezda-aurora-rc14.1-'+suffix)){
    const cache=await caches.open('zvezda-aurora-rc14.1-'+suffix);
@@ -358,13 +360,12 @@ function loadVoiceController(){
 }
 function voiceModuleError(error,retry){educationBanner(error.message,retry);}
 function showVoicePackages(){
- const open=()=>void loadVoiceController().then(launcher=>{
-  if(launcher.hidden)return;
-  if(launcher.getAttribute('aria-expanded')!=='true')launcher.click();
-  document.querySelector('#svPack')?.setAttribute('open','');
-  document.querySelector('#svVoiceSettings')?.setAttribute('open','');
-  document.dispatchEvent(new Event('zvezda-voice-download'));
- },error=>voiceModuleError(error,open));
+ const open=()=>{
+  navigator.storage?.persist?.().catch(()=>{});
+  void loadVoiceController().then(()=>{
+   document.dispatchEvent(new Event('zvezda-voice-download'));
+  },error=>voiceModuleError(error,open));
+ };
  open();
 }
 function installVoiceLauncher(){
