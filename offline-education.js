@@ -1,0 +1,372 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.49 */
+'use strict';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.49';
+
+const educationLoaded=new Set();
+const educationJobs=new Map();
+let educationIntent=0,educationRetry=null,educationStatus='',educationSaved=new Set(),educationCenterBusy=false;
+const educationBase=new URL('./',location.href);
+const educationCacheKey='zvezda-education-v1-'+encodeURIComponent(educationBase.href);
+
+const educationJournal=(()=>{
+ let task;
+ function database(){
+  if(!task)task=new Promise((resolve,reject)=>{
+   const request=indexedDB.open('zvezda-downloads-'+educationBase.pathname,1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('practice',{keyPath:'grade'});
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=request.onblocked=()=>reject(Error('Журнал загрузок недоступен.'));
+  }).catch(()=>null);
+  return task;
+ }
+ async function write(grade,phase){
+  const db=await database();
+  if(!db)return;
+  try{
+   const transaction=db.transaction('practice','readwrite'), store=transaction.objectStore('practice');
+   if(phase)store.put({grade,phase});else store.delete(grade);
+  }catch{/* Cache Storage remains authoritative. */}
+ }
+ async function pending(){
+  const db=await database();
+  if(!db)return new Set();
+  return new Promise(resolve=>{
+   try{
+    const request=db.transaction('practice').objectStore('practice').getAll();
+    request.onsuccess=()=>resolve(new Set(request.result.map(row=>row.grade)));
+    request.onerror=()=>resolve(new Set());
+   }catch{resolve(new Set());}
+  });
+ }
+ return {write,pending};
+})();
+let educationInterrupted=new Set();
+function educationAllowed(url){
+ return Object.values(EDUCATION_PACKS).some(pack=>new URL(pack.url,educationBase).href===url);
+}
+function educationCount(id,level){return EDUCATION_COUNTS[id]?.[level]??DIFFICULTY_070[id]?.[level-1]?.length??0;}
+function educationGrades(ids){return [...new Set(ids.map(id=>EDUCATION_COUNTS[id]?.[0]).filter(Boolean))];}
+function educationReady(ids){return educationGrades(ids).every(grade=>educationLoaded.has(grade));}
+function educationSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+' МБ':Math.ceil(bytes/1024)+' КБ';}
+async function educationCache(){try{return await window.caches?.open(educationCacheKey);}catch{return null;}}
+
+async function educationDownload(url,entry,report){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+ try{
+  const response=await fetch(url,{cache:'no-cache',redirect:'error',signal:controller.signal}).catch(()=>{
+   throw Error('Соединение прервалось. Проверь интернет и повтори.');
+  });
+  if(!response.ok||!response.body)throw Error('Файл недоступен. Проверь подключение.');
+  const bytes=new Uint8Array(entry.bytes);
+  const reader=response.body.getReader();
+  let offset=0;
+  try{
+   for(;;){
+    const {done,value}=await reader.read().catch(()=>{throw Error('Загрузка прервалась. Можно повторить.');});
+    if(done)break;
+    if(offset+value.length>bytes.length)throw Error('Неверный размер файла.');
+    bytes.set(value,offset);offset+=value.length;
+    report(Math.floor(100*offset/bytes.length));
+   }
+  }finally{try{await reader.cancel();}catch{}}
+  if(offset!==bytes.length)throw Error('Загрузка прервалась. Можно повторить.');
+  return bytes;
+ }finally{clearTimeout(timeout);}
+}
+
+async function educationVerify(bytes,entry,grade){
+ if(bytes.byteLength!==entry.bytes)throw Error('Неверный размер пакета.');
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==entry.sha256)throw Error('Проверка целостности пакета не прошла.');
+ const pack=JSON.parse(new TextDecoder().decode(bytes));
+ if(pack.schema!==1||pack.grade!==grade||!pack.practice)throw Error('Версия пакета несовместима.');
+ return pack.practice;
+}
+function educationLoad(grade,{save=false,report=()=>{}}={}){
+ if(!save&&educationLoaded.has(grade))return Promise.resolve(educationSaved.has(grade));
+ if(educationJobs.has(grade))return educationJobs.get(grade);
+ const entry=EDUCATION_PACKS[grade],url=new URL(entry.url,educationBase).href;
+ const job=(async()=>{
+  const cache=await educationCache();
+  const cached=await cache?.match(url);
+  let practice;
+  if(cached){
+   try{practice=await educationVerify(await cached.arrayBuffer(),entry,grade);}
+   catch{await cache.delete(url);educationSaved.delete(grade);}
+  }
+  if(!practice){
+   if(!navigator.onLine)throw Error('Для загрузки этого пакета нужен интернет.');
+   const bytes=await educationDownload(url,entry,report);
+   practice=await educationVerify(bytes,entry,grade);
+   try{
+    if(cache){await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/json'}}));educationSaved.add(grade);}
+   }catch{/* An online lesson can still use the verified data in memory. */}
+  }else educationSaved.add(grade);
+  Object.assign(DIFFICULTY_070,practice);educationLoaded.add(grade);
+  return educationSaved.has(grade);
+ })().finally(()=>educationJobs.delete(grade));
+ educationJobs.set(grade,job);
+ return job;
+}
+async function educationPrepare(grades,report){
+ for(const grade of grades)await educationLoad(grade,{report:percent=>report(grade,percent)});
+}
+function educationBanner(text,retry=null){
+ educationRetry=retry;
+ const node=document.getElementById('educationNotice');
+ node.hidden=!text;
+ node.replaceChildren();
+ if(text){
+  const label=document.createElement('span');
+  label.textContent=text;node.append(label);
+  if(retry){
+   const button=document.createElement('button');
+   button.type='button';button.className='btn';button.textContent='Повторить';
+   button.addEventListener('click',()=>educationRetry?.());node.append(button);
+  }
+ }
+}
+function educationClearIntent(){educationIntent++;educationBanner('');}
+function educationRun(ids,action){
+ if(educationReady(ids)){educationClearIntent();action();return;}
+ const intent=++educationIntent,start=()=>educationRun(ids,action);
+ educationBanner('Загружаю задания…');
+ const current=()=>educationIntent===intent;
+ void educationPrepare(educationGrades(ids),(grade,percent)=>{
+  if(current())educationBanner(grade+' класс · '+percent+'%');
+ }).then(()=>{
+  if(current()){educationBanner('');action();}
+ },error=>{if(current())educationBanner(error.message,start);});
+}
+function educationSection(title,ids){
+ const grades=educationGrades(ids).filter(grade=>!educationLoaded.has(grade));
+ return '<div class="soft stack"><strong>'+title+'</strong><p>Чтобы открыть сохранённые задания, загрузи пакеты классов '+grades.join(', ')+'.</p>'+btn('educationResume','Подготовить задания','primary','data-id="'+grades.join(',')+'"')+'</div>';
+}
+
+function educationClassGrades(grade){
+ const tracks=['school'+grade+'b','school'+grade+'a'];
+ const ids=RULES.filter(rule=>rule.tracks.some(track=>tracks.includes(track))).map(rule=>rule.id);
+ return [...new Set([grade,...educationGrades(ids)])];
+}
+function educationCenter(){
+ const rows=Object.entries(EDUCATION_PACKS).map(([grade,pack])=>{
+  const classNumber=Number(grade),required=educationClassGrades(classNumber);
+  const saved=educationSaved.has(classNumber),complete=required.every(item=>educationSaved.has(item));
+  const interrupted=required.some(item=>educationInterrupted.has(item));
+  const attributes='data-id="'+grade+'"'+(educationCenterBusy?' disabled':'');
+  const download=complete?'':btn('educationDownload',interrupted?'Повторить загрузку':'Скачать класс','',attributes);
+  const remove=saved?btn('educationRemove','Удалить пакет','',attributes):'';
+  return '<div class="row between"><span>'+grade+' класс · '+educationSize(pack.bytes)+(complete?' · офлайн':'')+'</span><span class="row">'+download+remove+'</span></div>';
+ }).join('');
+ return '<h3>Офлайн-загрузки</h3><p>Теория и основные инструменты доступны после сохранения приложения. Здесь можно скачать дополнительную практику. Учебный прогресс хранится отдельно.</p><div class="row">'+btn('educationAll','Скачать все классы','',educationCenterBusy?'disabled':'')+btn('stCheck','Проверить обновления')+btn('educationVoice','Скачать голос','',voiceEnabled()?'':'disabled')+btn('educationVoiceToggle',voiceEnabled()?'Отключить Звёздочку':'Включить Звёздочку')+'</div><small id="educationVoiceStatus"></small>'+rows;
+}
+function educationControls(){
+ const slot=document.getElementById('educationControls');
+ if(slot)slot.innerHTML=educationCenter();
+}
+async function educationInspect(){
+ const cache=await educationCache();
+ const files=await cache?.keys().catch(()=>[])||[];
+ const urls=new Set(files.map(request=>request.url));
+ educationSaved=new Set(Object.entries(EDUCATION_PACKS).filter(([,pack])=>urls.has(new URL(pack.url,educationBase).href)).map(([grade])=>Number(grade)));
+ educationInterrupted=await educationJournal.pending();
+ educationControls();
+ void educationInspectVoice();
+ const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+ const status=document.getElementById('educationStorage');
+ if(status)status.textContent='Версия '+auVersion.replace('3.0.0-education.','').toUpperCase()+' · '+educationSaved.size+' из 11 пакетов'+(estimate?' · сайт использует около '+educationSize(estimate.usage):'');
+}
+function educationUpdateStatus(text){
+ educationStatus=text;
+ const node=document.getElementById('educationStatus');
+ if(node)node.textContent=text;
+}
+async function educationCenterAction(grades,remove=false){
+ if(educationCenterBusy)return;
+ educationCenterBusy=true;educationControls();
+ try{
+  let saved=true;
+  for(const grade of grades){
+   const entry=EDUCATION_PACKS[grade];
+   if(remove){
+    await (await educationCache())?.delete(new URL(entry.url,educationBase).href);
+    educationSaved.delete(grade);void educationJournal.write(grade,null);
+   }else{
+    void educationJournal.write(grade,'loading');
+    educationUpdateStatus(grade+' класс · подготовка');
+    const result=await educationLoad(grade,{save:true,report:percent=>educationUpdateStatus(grade+' класс · '+percent+'%')});
+    saved&&=result;
+    if(result)void educationJournal.write(grade,null);
+   }
+  }
+  educationUpdateStatus(remove?'Пакет удалён из хранилища.':saved?'Пакеты готовы к работе без интернета.':'Задания открылись, но браузер не смог сохранить их для работы без интернета.');
+ }catch(error){educationUpdateStatus(error.message);}
+ finally{educationCenterBusy=false;void educationInspect();}
+}
+function educationInstallCenter(){
+ const previousSettings=settings;
+ settings=function(){
+  return previousSettings()+'<section class="glass stack"><div class="stack" id="educationControls">'+educationCenter()+'</div><small id="educationStorage"></small><small id="educationUpdate">'+esc(stUpdate)+'</small><p role="status" id="educationStatus">'+esc(educationStatus)+'</p></section>';
+ };
+ const priorAction=newAction;
+ newAction=function(action,id){
+  const grade=Number(id);
+  if(action==='educationDownload'||action==='educationRemove'){
+   if(Object.hasOwn(EDUCATION_PACKS,grade))void educationCenterAction(action==='educationRemove'?[grade]:educationClassGrades(grade),action==='educationRemove');
+   return true;
+  }
+  if(action==='educationAll'){void educationCenterAction(Object.keys(EDUCATION_PACKS).map(Number));return true;}
+  if(action==='educationResume'){
+   const session=page==='session'?state.session:state.star20Drill;
+   if(session)educationRun(session.items.map(it=>it.id),render);
+   return true;
+  }
+  if(action==='educationVoiceToggle'){
+   setVoiceEnabled(!voiceEnabled());
+   render();
+   return true;
+  }
+  if(action==='educationVoice'){
+   if(voiceEnabled())showVoicePackages();
+   return true;
+  }
+  return priorAction(action,id);
+ };
+ const previousRender=render;
+ render=function(){
+  previousRender();
+  if(page==='settings')void educationInspect();
+  else educationAutoWarm();
+ };
+}
+
+let educationWarmTimer,educationPrefetched=false;
+function educationAutoWarm(){
+ clearTimeout(educationWarmTimer);
+ const connection=navigator.connection;
+ if(!profileGrade()||!navigator.onLine||connection?.saveData||connection?.effectiveType&&connection.effectiveType!=='4g')return;
+ const grade=schoolGradeOf(state.academyTrack)||profileGrade();
+ educationWarmTimer=setTimeout(async()=>{
+  const ready=()=>!document.hidden&&!educationCenterBusy&&!educationJobs.size&&['home','academy'].includes(page)&&!document.querySelector('dialog[open]');
+  if(!ready())return;
+  try{
+   const saved=await educationLoad(grade);
+   if(saved&&ready()&&!educationPrefetched&&grade>1&&['wifi','ethernet'].includes(connection?.type)){
+    const estimate=await navigator.storage?.estimate?.();
+    if(estimate&&estimate.quota-estimate.usage>4*EDUCATION_PACKS[grade-1].bytes&&ready()){
+     educationPrefetched=true;
+     await educationLoad(grade-1);
+    }
+   }
+  }catch{/* A foreground request or the download center can retry. */}
+ },4000);
+}
+
+const voiceEnabledKey='zvezda-voice-enabled:'+educationBase.pathname;
+let voiceSettingOverride;
+function voiceEnabled(){
+ if(voiceSettingOverride!==undefined)return voiceSettingOverride;
+ try{return localStorage.getItem(voiceEnabledKey)!=='off';}catch{return true;}
+}
+function setVoiceEnabled(enabled){
+ voiceSettingOverride=enabled;
+ try{localStorage.setItem(voiceEnabledKey,enabled?'on':'off');}catch{}
+ document.dispatchEvent(new Event('zvezda-voice-availability'));
+}
+window.addEventListener('storage',event=>{
+ if(event.key===voiceEnabledKey||event.key===null){
+  voiceSettingOverride=undefined;
+  document.dispatchEvent(new Event('zvezda-voice-availability'));
+  if(typeof render==='function')render();
+ }
+});
+async function educationInspectVoice(){
+ const node=document.getElementById('educationVoiceStatus');
+ if(!node)return;
+ let synthesis=false,recognition=false;
+ try{
+  const suffix=encodeURIComponent(educationBase.href);
+  const names=await caches.keys();
+  if(names.includes('zvezda-voice-rc13.3-'+suffix)){
+   const cache=await caches.open('zvezda-voice-rc13.3-'+suffix);
+   recognition=!!await cache.match(new URL('voice/model.tar.gz',educationBase));
+  }
+  if(names.includes('zvezda-aurora-rc14.1-'+suffix)){
+   const cache=await caches.open('zvezda-aurora-rc14.1-'+suffix);
+   const response=await cache.match(new URL('aurora-assets-limited.json',educationBase));
+   const manifest=response&&await response.json();
+   if(manifest?.files){
+    const paths=new Set((await cache.keys()).map(request=>request.url));
+    synthesis=Object.values(manifest.files).every(file=>file.parts.every(part=>paths.has(new URL(part.file,educationBase).href)));
+   }
+  }
+ }catch{}
+ node.textContent='Aurora · '+(synthesis?'сохранена':'не загружена')+' · Vosk · '+(recognition?'сохранён':'не загружен');
+}
+
+let voiceControllerTask=null,voiceControllerReady=false;
+function loadVoiceController(){
+ if(voiceControllerTask)return voiceControllerTask;
+ voiceControllerTask=new Promise((resolve,reject)=>{
+  const placeholder=document.getElementById('voicePlaceholder');
+  const script=document.createElement('script');
+  script.src='voice-controller.js';
+  script.onload=()=>{
+   const launcher=document.querySelector('#starVoice:not(#voicePlaceholder) #svOpen');
+   if(!launcher){script.remove();reject(Error('Не удалось запустить Звёздочку.'));return;}
+   placeholder?.remove();voiceControllerReady=true;
+   resolve(launcher);
+  };
+  script.onerror=()=>{script.remove();reject(Error('Не удалось загрузить Звёздочку.'));};
+  document.head.append(script);
+ }).catch(error=>{voiceControllerTask=null;throw error;});
+ return voiceControllerTask;
+}
+function voiceModuleError(error,retry){educationBanner(error.message,retry);}
+function showVoicePackages(){
+ const open=()=>void loadVoiceController().then(launcher=>{
+  if(launcher.hidden)return;
+  if(launcher.getAttribute('aria-expanded')!=='true')launcher.click();
+  document.querySelector('#svPack')?.setAttribute('open','');
+  document.querySelector('#svVoiceSettings')?.setAttribute('open','');
+  document.dispatchEvent(new Event('zvezda-voice-download'));
+ },error=>voiceModuleError(error,open));
+ open();
+}
+function installVoiceLauncher(){
+ const placeholder=document.createElement('section');
+ placeholder.id='voicePlaceholder';placeholder.className='star-placeholder';
+ const launcher=document.createElement('button');
+ launcher.type='button';launcher.id='svOpen';launcher.className='sv-launch';
+ launcher.setAttribute('aria-label','Открыть наставницу');
+ launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg>';
+ placeholder.append(launcher);document.body.append(placeholder);
+ const open=()=>{
+  launcher.disabled=true;
+  void loadVoiceController().then(button=>{if(!button.hidden)button.click();},error=>{
+   launcher.disabled=false;voiceModuleError(error,open);
+  });
+ };
+ launcher.addEventListener('click',open);
+ const baseRender=render;
+ render=function(){
+  baseRender();
+  if(!voiceControllerReady)launcher.hidden=mentorGlobalBlocked()||!!(state.exam&&!state.exam.done)||!!(state.session&&!state.session.done&&state.session.type==='diagnostic')||!voiceEnabled()||!zvCore.readConsent().accepted;
+ };
+ const previousSettings=settings;
+ settings=function(){
+  if(voiceControllerReady)return previousSettings();
+  return previousSettings()+'<section class="glass stack"><h3>Голос и разрешения</h3>'+btn('educationVoiceSettings','Открыть настройки голоса')+'</section>';
+ };
+ const priorAction=newAction;
+ newAction=function(action,id){
+  if(action==='educationVoiceSettings'){
+   const load=()=>void loadVoiceController().then(()=>{
+    if(page==='settings'){render();newAction('zvConsentEdit');}
+   },error=>voiceModuleError(error,load));
+   load();
+   return true;
+  }
+  return priorAction(action,id);
+ };
+}
