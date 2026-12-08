@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.50 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.51 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.50';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.51';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -15,7 +15,7 @@ function educationPackLabel(key){return key==='exams'?'Экзамены':key+' �
 const educationJobs=new Map();
 let educationIntent=0,educationRetry=null,educationStatus='',educationSaved=new Set(),educationCenterBusy=false;
 const educationBase=new URL('./',location.href);
-const educationCacheKey='zvezda-education-v1-'+encodeURIComponent(educationBase.href);
+const educationCacheKey='zvezda-education-v2-'+encodeURIComponent(educationBase.href);
 
 const educationJournal=(()=>{
  let task;

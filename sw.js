@@ -1,34 +1,48 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.50',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.51',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
 const VOICE='zvezda-voice-rc13.3-'+encodeURIComponent(self.registration.scope),VOICE_FILES=new Set(['voice/assets.json','voice/model.tar.gz','voice/vosk.js','voice/vosk-local.js','voice/model.part01.bin','voice/model.part02.bin','voice/model.part03.bin','vosk.js','vosk-local.js','model.part01.bin','model.part02.bin','model.part03.bin'].map(url));
-const EDUCATION_CACHE='zvezda-education-v1-'+encodeURIComponent(self.registration.scope);
+const educationScope=encodeURIComponent(self.registration.scope);
+const EDUCATION_CACHE='zvezda-education-v2-'+educationScope;
+const LEGACY_EDUCATION_CACHE='zvezda-education-v1-'+educationScope;
 async function validEducationBytes(bytes,entry){
   if(bytes.byteLength!==entry.bytes)return false;
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
   return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')===entry.sha256;
 }
 async function preservePreviouslyAvailableEducation(){
-  const previous=(await caches.keys()).some(name=>{
+  const names=await caches.keys();
+  const previous=names.some(name=>{
     if(!name.startsWith(PREFIX))return false;
     const match=/^3\.0\.0-education\.rc1\.5\.(\d+)$/.exec(name.slice(PREFIX.length));
-    return match&&Number(match[1])<50;
+    return match&&Number(match[1])<51;
   });
-  if(!previous)return;
-  const cache=await caches.open(EDUCATION_CACHE);
+  if(!previous&&!names.includes(LEGACY_EDUCATION_CACHE))return;
+  const old=names.includes(LEGACY_EDUCATION_CACHE)?await caches.open(LEGACY_EDUCATION_CACHE):null;
+  // Verify every pack before writing this generation. A failed install must
+  // leave no partially migrated packs for a later install to rely on.
+  const verified=[];
   for(const entry of Object.values(EDUCATION_PACKS)){
-    const resource=url(entry.url),cached=await cache.match(resource);
-    if(cached&&await validEducationBytes(await cached.arrayBuffer(),entry))continue;
-    if(cached)await cache.delete(resource);
-    const response=await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
-    if(!response.ok)throw Error('Missing education package '+entry.url);
-    const bytes=await response.arrayBuffer();
-    if(!await validEducationBytes(bytes,entry))throw Error('Invalid education package '+entry.url);
-    await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
+    const resource=url(entry.url),cached=await old?.match(resource);
+    let bytes=cached&&await cached.arrayBuffer();
+    if(!bytes||!await validEducationBytes(bytes,entry)){
+      const response=await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
+      if(!response.ok)throw Error('Missing education package '+entry.url);
+      bytes=await response.arrayBuffer();
+      if(!await validEducationBytes(bytes,entry))throw Error('Invalid education package '+entry.url);
+    }
+    verified.push([resource,bytes]);
+  }
+  const cache=await caches.open(EDUCATION_CACHE);
+  try{
+    for(const [resource,bytes] of verified)await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
+  }catch(error){
+    await caches.delete(EDUCATION_CACHE);
+    throw error;
   }
 }
 const allowed=new Set([...CORE,...AUX,...AUX.map(p=>'data/'+p)].map(url));
@@ -45,15 +59,11 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
   await Promise.all(keys.filter(key=>key!==CACHE&&key.startsWith(PREFIX)).map(key=>caches.delete(key)));
   await self.clients.claim();
-  if(!keys.includes(EDUCATION_CACHE))return;
+  if(!keys.includes(LEGACY_EDUCATION_CACHE)||!keys.includes(EDUCATION_CACHE))return;
   try{
     const cache=await caches.open(EDUCATION_CACHE);
-    const entries=await cache.keys();
-    const available=new Set(entries.map(request=>request.url));
-    if(Object.values(EDUCATION_PACKS).every(entry=>available.has(url(entry.url)))){
-      const former=entries.filter(request=>/^practice-(?:[1-9]|1[01])\.[a-f0-9]{12}\.json$/.test(new URL(request.url).pathname.split('/').pop())&&request.url.startsWith(url('education/')));
-      await Promise.all(former.map(request=>cache.delete(request)));
-    }
+    const available=new Set((await cache.keys()).map(request=>request.url));
+    if(Object.values(EDUCATION_PACKS).every(entry=>available.has(url(entry.url))))await caches.delete(LEGACY_EDUCATION_CACHE);
   }catch{/* Old data may stay in storage if cleanup is unavailable. */}
 })()));
 function appWindow(client){
