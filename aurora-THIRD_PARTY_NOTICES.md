@@ -22,3 +22,7 @@ this does not imply the same license for other Silero models.
 
 Both builders retain these notices: the web build copies `licenses/`, and the
 standalone HTML embeds the license texts in HTML comments.
+
+ЗВЕЗДА distributes a modified ONNX Runtime Web loader in
+`aurora-ort-wasm-simd-threaded-limited.mjs` with a 512 MiB maximum for the
+shared WebAssembly memory. The WebAssembly binary is the original build.
