@@ -16,12 +16,12 @@ async function validEducationBytes(bytes,entry){
 }
 async function preservePreviouslyAvailableEducation(){
   const names=await caches.keys();
-  const previous=names.some(name=>{
-    if(!name.startsWith(PREFIX))return false;
-    const match=/^3\.0\.0-education\.rc1\.5\.(\d+)$/.exec(name.slice(PREFIX.length));
-    return match&&Number(match[1])<51;
-  });
-  if(!previous&&!names.includes(LEGACY_EDUCATION_CACHE))return;
+  const priorReleases=names.filter(name=>name!==CACHE&&name.startsWith(PREFIX))
+    .map(name=>/^3\.0\.0-education\.rc1\.5\.(\d+)$/.exec(name.slice(PREFIX.length)))
+    .filter(Boolean).map(match=>Number(match[1]));
+  if(priorReleases.some(release=>release>=51))return;
+  const orphanedLegacy=names.includes(LEGACY_EDUCATION_CACHE)&&!names.includes(EDUCATION_CACHE);
+  if(!priorReleases.length&&!orphanedLegacy)return;
   const old=names.includes(LEGACY_EDUCATION_CACHE)?await caches.open(LEGACY_EDUCATION_CACHE):null;
   // Verify every pack before writing this generation. A failed install must
   // leave no partially migrated packs for a later install to rely on.
