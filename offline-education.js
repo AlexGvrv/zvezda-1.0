@@ -1,8 +1,17 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.49 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.50 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.49';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.50';
 
 const educationLoaded=new Set();
+const educationLegacy=Object.create(null),educationBook=Object.create(null);
+function educationLegacyQuestion(id,random){
+ const questions=educationLegacy[id];
+ if(!questions?.length)throw Error('Пакет заданий ещё не открыт.');
+ return {...questions[Math.floor(random()*questions.length)]};
+}
+function educationPackKey(key){return key==='exams'?key:Number(key);}
+function educationPackLabel(key){return key==='exams'?'Экзамены':key+' класс';}
+
 const educationJobs=new Map();
 let educationIntent=0,educationRetry=null,educationStatus='',educationSaved=new Set(),educationCenterBusy=false;
 const educationBase=new URL('./',location.href);
@@ -79,8 +88,21 @@ async function educationVerify(bytes,entry,grade){
  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
  if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==entry.sha256)throw Error('Проверка целостности пакета не прошла.');
  const pack=JSON.parse(new TextDecoder().decode(bytes));
- if(pack.schema!==1||pack.grade!==grade||!pack.practice)throw Error('Версия пакета несовместима.');
- return pack.practice;
+ if(pack.schema!==2||pack.grade!==grade)throw Error('Версия пакета несовместима.');
+ return pack;
+}
+function educationApply(pack){
+ if(pack.grade==='exams'){
+  EXAM_REFERENCE=pack.reference;SOURCE_INDEX=pack.sources;WRITTEN=pack.written;
+  Object.assign(examPlans,pack.plans);Object.assign(RC_PLANS,pack.latestPlans);Object.assign(RC_VPR_PLANS,pack.vprPlans);
+  return;
+ }
+ Object.assign(DIFFICULTY_070,pack.practice);
+ Object.assign(KNOWLEDGE_061,pack.theory);
+ Object.assign(educationLegacy,pack.legacy);
+ Object.assign(academyEdit15,pack.edited);
+ Object.assign(RC_BANK,pack.rc);
+ for(const topic of pack.book)educationBook[topic.id]=topic;
 }
 function educationLoad(grade,{save=false,report=()=>{}}={}){
  if(!save&&educationLoaded.has(grade))return Promise.resolve(educationSaved.has(grade));
@@ -89,20 +111,20 @@ function educationLoad(grade,{save=false,report=()=>{}}={}){
  const job=(async()=>{
   const cache=await educationCache();
   const cached=await cache?.match(url);
-  let practice;
+  let pack;
   if(cached){
-   try{practice=await educationVerify(await cached.arrayBuffer(),entry,grade);}
+   try{pack=await educationVerify(await cached.arrayBuffer(),entry,grade);}
    catch{await cache.delete(url);educationSaved.delete(grade);}
   }
-  if(!practice){
+  if(!pack){
    if(!navigator.onLine)throw Error('Для загрузки этого пакета нужен интернет.');
    const bytes=await educationDownload(url,entry,report);
-   practice=await educationVerify(bytes,entry,grade);
+   pack=await educationVerify(bytes,entry,grade);
    try{
     if(cache){await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/json'}}));educationSaved.add(grade);}
    }catch{/* An online lesson can still use the verified data in memory. */}
   }else educationSaved.add(grade);
-  Object.assign(DIFFICULTY_070,practice);educationLoaded.add(grade);
+  educationApply(pack);educationLoaded.add(grade);
   return educationSaved.has(grade);
  })().finally(()=>educationJobs.delete(grade));
  educationJobs.set(grade,job);
@@ -127,13 +149,14 @@ function educationBanner(text,retry=null){
  }
 }
 function educationClearIntent(){educationIntent++;educationBanner('');}
-function educationRun(ids,action){
- if(educationReady(ids)){educationClearIntent();action();return;}
- const intent=++educationIntent,start=()=>educationRun(ids,action);
- educationBanner('Загружаю задания…');
+function educationRun(ids,action){educationRunGrades(educationGrades(ids),action);}
+function educationRunGrades(grades,action){
+ if(grades.every(grade=>educationLoaded.has(grade))){educationClearIntent();action();return;}
+ const intent=++educationIntent,start=()=>educationRunGrades(grades,action);
+ educationBanner('Загружаю материалы…');
  const current=()=>educationIntent===intent;
- void educationPrepare(educationGrades(ids),(grade,percent)=>{
-  if(current())educationBanner(grade+' класс · '+percent+'%');
+ void educationPrepare(grades,(grade,percent)=>{
+  if(current())educationBanner(educationPackLabel(grade)+' · '+percent+'%');
  }).then(()=>{
   if(current()){educationBanner('');action();}
  },error=>{if(current())educationBanner(error.message,start);});
@@ -143,6 +166,15 @@ function educationSection(title,ids){
  return '<div class="soft stack"><strong>'+title+'</strong><p>Чтобы открыть сохранённые задания, загрузи пакеты классов '+grades.join(', ')+'.</p>'+btn('educationResume','Подготовить задания','primary','data-id="'+grades.join(',')+'"')+'</div>';
 }
 
+function educationExamPackages(){
+ return ['exams',...new Set(allowedExams().flatMap(id=>EDUCATION_EXAM_GRADES[id]||[]))];
+}
+function educationLessonGrades(id,track){
+ const selected=schoolGradeOf(track),limit=profileGrade();
+ const chapters=ACADEMY_BOOK.filter(topic=>topic.rules.includes(id)&&(selected?topic.grade===selected:topic.grade<=limit));
+ return [...new Set([...educationGrades([id]),...chapters.map(topic=>topic.grade)])];
+}
+
 function educationClassGrades(grade){
  const tracks=['school'+grade+'b','school'+grade+'a'];
  const ids=RULES.filter(rule=>rule.tracks.some(track=>tracks.includes(track))).map(rule=>rule.id);
@@ -150,15 +182,17 @@ function educationClassGrades(grade){
 }
 function educationCenter(){
  const rows=Object.entries(EDUCATION_PACKS).map(([grade,pack])=>{
-  const classNumber=Number(grade),required=educationClassGrades(classNumber);
+  const classNumber=educationPackKey(grade),required=classNumber==='exams'?educationExamPackages():educationClassGrades(classNumber);
   const saved=educationSaved.has(classNumber),complete=required.every(item=>educationSaved.has(item));
   const interrupted=required.some(item=>educationInterrupted.has(item));
   const attributes='data-id="'+grade+'"'+(educationCenterBusy?' disabled':'');
-  const download=complete?'':btn('educationDownload',interrupted?'Повторить загрузку':'Скачать класс','',attributes);
+  const download=complete?'':btn('educationDownload',interrupted?'Повторить загрузку':classNumber==='exams'?'Скачать экзамены':'Скачать класс','',attributes);
   const remove=saved?btn('educationRemove','Удалить пакет','',attributes):'';
-  return '<div class="row between"><span>'+grade+' класс · '+educationSize(pack.bytes)+(complete?' · офлайн':'')+'</span><span class="row">'+download+remove+'</span></div>';
+  const remaining=required.filter(item=>!educationSaved.has(item)).reduce((bytes,item)=>bytes+EDUCATION_PACKS[item].bytes,0);
+  const size=complete?educationSize(pack.bytes)+' · офлайн':'к загрузке '+educationSize(remaining);
+  return '<div class="row between"><span>'+educationPackLabel(classNumber)+' · '+size+'</span><span class="row">'+download+remove+'</span></div>';
  }).join('');
- return '<h3>Офлайн-загрузки</h3><p>Теория и основные инструменты доступны после сохранения приложения. Здесь можно скачать дополнительную практику. Учебный прогресс хранится отдельно.</p><div class="row">'+btn('educationAll','Скачать все классы','',educationCenterBusy?'disabled':'')+btn('stCheck','Проверить обновления')+btn('educationVoice','Скачать голос','',voiceEnabled()?'':'disabled')+btn('educationVoiceToggle',voiceEnabled()?'Отключить Звёздочку':'Включить Звёздочку')+'</div><small id="educationVoiceStatus"></small>'+rows;
+ return '<h3>Офлайн-загрузки</h3><p>Скачай теорию, задания или экзамены, чтобы открыть их без интернета. Учебный прогресс хранится отдельно.</p><div class="row">'+btn('educationAll','Скачать все классы','',educationCenterBusy?'disabled':'')+btn('stCheck','Проверить обновления')+btn('educationVoice','Скачать голос','',voiceEnabled()?'':'disabled')+btn('educationVoiceToggle',voiceEnabled()?'Отключить Звёздочку':'Включить Звёздочку')+'</div><small id="educationVoiceStatus"></small>'+rows;
 }
 function educationControls(){
  const slot=document.getElementById('educationControls');
@@ -168,13 +202,13 @@ async function educationInspect(){
  const cache=await educationCache();
  const files=await cache?.keys().catch(()=>[])||[];
  const urls=new Set(files.map(request=>request.url));
- educationSaved=new Set(Object.entries(EDUCATION_PACKS).filter(([,pack])=>urls.has(new URL(pack.url,educationBase).href)).map(([grade])=>Number(grade)));
+ educationSaved=new Set(Object.entries(EDUCATION_PACKS).filter(([,pack])=>urls.has(new URL(pack.url,educationBase).href)).map(([grade])=>educationPackKey(grade)));
  educationInterrupted=await educationJournal.pending();
  educationControls();
  void educationInspectVoice();
  const estimate=await navigator.storage?.estimate?.().catch(()=>null);
  const status=document.getElementById('educationStorage');
- if(status)status.textContent='Версия '+auVersion.replace('3.0.0-education.','').toUpperCase()+' · '+educationSaved.size+' из 11 пакетов'+(estimate?' · сайт использует около '+educationSize(estimate.usage):'');
+ if(status)status.textContent='Версия '+auVersion.replace('3.0.0-education.','').toUpperCase()+' · '+educationSaved.size+' из 12 пакетов'+(estimate?' · сайт использует около '+educationSize(estimate.usage):'');
 }
 function educationUpdateStatus(text){
  educationStatus=text;
@@ -193,8 +227,8 @@ async function educationCenterAction(grades,remove=false){
     educationSaved.delete(grade);void educationJournal.write(grade,null);
    }else{
     void educationJournal.write(grade,'loading');
-    educationUpdateStatus(grade+' класс · подготовка');
-    const result=await educationLoad(grade,{save:true,report:percent=>educationUpdateStatus(grade+' класс · '+percent+'%')});
+    educationUpdateStatus(educationPackLabel(grade)+' · подготовка');
+    const result=await educationLoad(grade,{save:true,report:percent=>educationUpdateStatus(educationPackLabel(grade)+' · '+percent+'%')});
     saved&&=result;
     if(result)void educationJournal.write(grade,null);
    }
@@ -210,12 +244,12 @@ function educationInstallCenter(){
  };
  const priorAction=newAction;
  newAction=function(action,id){
-  const grade=Number(id);
+  const grade=educationPackKey(id);
   if(action==='educationDownload'||action==='educationRemove'){
-   if(Object.hasOwn(EDUCATION_PACKS,grade))void educationCenterAction(action==='educationRemove'?[grade]:educationClassGrades(grade),action==='educationRemove');
+   if(Object.hasOwn(EDUCATION_PACKS,grade))void educationCenterAction(action==='educationRemove'?[grade]:grade==='exams'?educationExamPackages():educationClassGrades(grade),action==='educationRemove');
    return true;
   }
-  if(action==='educationAll'){void educationCenterAction(Object.keys(EDUCATION_PACKS).map(Number));return true;}
+  if(action==='educationAll'){void educationCenterAction(Object.keys(EDUCATION_PACKS).map(educationPackKey));return true;}
   if(action==='educationResume'){
    const session=page==='session'?state.session:state.star20Drill;
    if(session)educationRun(session.items.map(it=>it.id),render);
