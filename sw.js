@@ -1,15 +1,41 @@
 'use strict';
-const VERSION='3.0.0-education.rc1.5.48',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
-const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js'];
+importScripts('./education-pack-index.js');
+const VERSION='3.0.0-education.rc1.5.49',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
+const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
 const VOICE='zvezda-voice-rc13.3-'+encodeURIComponent(self.registration.scope),VOICE_FILES=new Set(['voice/assets.json','voice/model.tar.gz','voice/vosk.js','voice/vosk-local.js','voice/model.part01.bin','voice/model.part02.bin','voice/model.part03.bin','vosk.js','vosk-local.js','model.part01.bin','model.part02.bin','model.part03.bin'].map(url));
+const EDUCATION_CACHE='zvezda-education-v1-'+encodeURIComponent(self.registration.scope);
+async function preservePreviouslyAvailablePractice(){
+  const previous=(await caches.keys()).some(name=>{
+    if(!name.startsWith(PREFIX))return false;
+    const match=/^3\.0\.0-education\.rc1\.5\.(\d+)$/.exec(name.slice(PREFIX.length));
+    return match&&Number(match[1])<49;
+  });
+  if(!previous)return;
+  const cache=await caches.open(EDUCATION_CACHE);
+  for(const entry of Object.values(EDUCATION_PACKS)){
+    const resource=url(entry.url),cached=await cache.match(resource);
+    const response=cached||await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
+    if(!response.ok)throw Error('Missing education package '+entry.url);
+    const bytes=await response.arrayBuffer();
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    const digest=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
+    if(bytes.byteLength!==entry.bytes||digest!==entry.sha256){
+      if(cached)await cache.delete(resource);
+      throw Error('Invalid education package '+entry.url);
+    }
+    if(!cached)await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
+  }
+}
 const allowed=new Set([...CORE,...AUX,...AUX.map(p=>'data/'+p)].map(url));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   try{
-    const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');return [url(p),r]}));
+    const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js'].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
     await Promise.all(responses.map(([u,r])=>cache.put(u,r)));
+    await preservePreviouslyAvailablePractice();
   }catch(err){await caches.delete(CACHE);throw err}
   // Do not activate over an open lesson. Browser activates when previous clients close.
 })()));
