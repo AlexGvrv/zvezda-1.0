@@ -1,32 +1,34 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.49',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.50',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
 const VOICE='zvezda-voice-rc13.3-'+encodeURIComponent(self.registration.scope),VOICE_FILES=new Set(['voice/assets.json','voice/model.tar.gz','voice/vosk.js','voice/vosk-local.js','voice/model.part01.bin','voice/model.part02.bin','voice/model.part03.bin','vosk.js','vosk-local.js','model.part01.bin','model.part02.bin','model.part03.bin'].map(url));
 const EDUCATION_CACHE='zvezda-education-v1-'+encodeURIComponent(self.registration.scope);
-async function preservePreviouslyAvailablePractice(){
+async function validEducationBytes(bytes,entry){
+  if(bytes.byteLength!==entry.bytes)return false;
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')===entry.sha256;
+}
+async function preservePreviouslyAvailableEducation(){
   const previous=(await caches.keys()).some(name=>{
     if(!name.startsWith(PREFIX))return false;
     const match=/^3\.0\.0-education\.rc1\.5\.(\d+)$/.exec(name.slice(PREFIX.length));
-    return match&&Number(match[1])<49;
+    return match&&Number(match[1])<50;
   });
   if(!previous)return;
   const cache=await caches.open(EDUCATION_CACHE);
   for(const entry of Object.values(EDUCATION_PACKS)){
     const resource=url(entry.url),cached=await cache.match(resource);
-    const response=cached||await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
+    if(cached&&await validEducationBytes(await cached.arrayBuffer(),entry))continue;
+    if(cached)await cache.delete(resource);
+    const response=await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
     if(!response.ok)throw Error('Missing education package '+entry.url);
     const bytes=await response.arrayBuffer();
-    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-    const digest=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
-    if(bytes.byteLength!==entry.bytes||digest!==entry.sha256){
-      if(cached)await cache.delete(resource);
-      throw Error('Invalid education package '+entry.url);
-    }
-    if(!cached)await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
+    if(!await validEducationBytes(bytes,entry))throw Error('Invalid education package '+entry.url);
+    await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
   }
 }
 const allowed=new Set([...CORE,...AUX,...AUX.map(p=>'data/'+p)].map(url));
@@ -35,15 +37,43 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   try{
     const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js'].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
     await Promise.all(responses.map(([u,r])=>cache.put(u,r)));
-    await preservePreviouslyAvailablePractice();
+    await preservePreviouslyAvailableEducation();
   }catch(err){await caches.delete(CACHE);throw err}
   // Do not activate over an open lesson. Browser activates when previous clients close.
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE&&k.startsWith(PREFIX)).map(k=>caches.delete(k)));await self.clients.claim();
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key!==CACHE&&key.startsWith(PREFIX)).map(key=>caches.delete(key)));
+  await self.clients.claim();
+  if(!keys.includes(EDUCATION_CACHE))return;
+  try{
+    const cache=await caches.open(EDUCATION_CACHE);
+    const entries=await cache.keys();
+    const available=new Set(entries.map(request=>request.url));
+    if(Object.values(EDUCATION_PACKS).every(entry=>available.has(url(entry.url)))){
+      const former=entries.filter(request=>/^practice-(?:[1-9]|1[01])\.[a-f0-9]{12}\.json$/.test(new URL(request.url).pathname.split('/').pop())&&request.url.startsWith(url('education/')));
+      await Promise.all(former.map(request=>cache.delete(request)));
+    }
+  }catch{/* Old data may stay in storage if cleanup is unavailable. */}
 })()));
-self.addEventListener('message',e=>{if(e.data?.type==='ZVEZDA_VERSION'&&e.ports[0])e.ports[0].postMessage({version:VERSION})});
-self.addEventListener('message',e=>{if(e.data?.type!=='ZVEZDA_ACTIVATE_SAFE')return;e.waitUntil((async()=>{const clients=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>c.url.startsWith(self.registration.scope));if(clients.length===1&&clients[0].id===e.source?.id)await self.skipWaiting();else e.source?.postMessage({type:'ZVEZDA_UPDATE_OTHER_WINDOWS'})})())});
+function appWindow(client){
+  if(!client?.url||client.frameType==='nested')return false;
+  const address=new URL(client.url),scope=new URL(self.registration.scope);
+  return address.origin===scope.origin&&(address.pathname===scope.pathname||address.pathname===new URL('index.html',scope).pathname);
+}
+self.addEventListener('message',event=>{
+  if(event.data?.type==='ZVEZDA_VERSION'){
+    event.ports[0]?.postMessage({version:VERSION});
+    return;
+  }
+  if(event.data?.type!=='ZVEZDA_ACTIVATE_SAFE'||!appWindow(event.source))return;
+  event.waitUntil((async()=>{
+    const others=(await self.clients.matchAll({type:'window',includeUncontrolled:true}))
+      .filter(client=>appWindow(client)&&client.id!==event.source.id);
+    if(!others.length)await self.skipWaiting();
+    else event.source.postMessage({type:'ZVEZDA_UPDATE_OTHER_WINDOWS'});
+  })());
+});
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;let u=new URL(req.url);if(u.origin!==self.location.origin)return;
  if(req.mode==='navigate'&&(u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL(url('index.html')).pathname)){
