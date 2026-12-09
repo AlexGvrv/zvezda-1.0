@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.65',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.66',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
@@ -45,6 +45,32 @@ async function preservePreviouslyAvailableEducation(){
     throw error;
   }
 }
+// Upgrade only the primary packs that the learner already has offline.
+async function refreshSavedPrimaryPacks(){
+  if(!await caches.has(EDUCATION_CACHE))return;
+  const cache=await caches.open(EDUCATION_CACHE);
+  const previous={
+    1:'education/class-1.2bbcf0be40bb.json',
+    2:'education/class-2.1c06c81c4dd1.json',
+    3:'education/class-3.c983e8406def.json',
+    4:'education/class-4.9ec310028ff0.json'
+  };
+  const verified=[];
+  for(const [grade,oldPath] of Object.entries(previous)){
+    if(!await cache.match(url(oldPath)))continue;
+    const entry=EDUCATION_PACKS[grade],resource=url(entry.url);
+    const cached=await cache.match(resource);
+    if(cached&&await validEducationBytes(await cached.arrayBuffer(),entry))continue;
+    const response=await fetch(resource,{cache:'no-cache',redirect:'error',credentials:'omit'});
+    if(!response.ok)throw Error('Missing education package '+entry.url);
+    const bytes=await response.arrayBuffer();
+    if(!await validEducationBytes(bytes,entry))throw Error('Invalid education package '+entry.url);
+    verified.push([resource,bytes]);
+  }
+  for(const [resource,bytes] of verified){
+    await cache.put(resource,new Response(bytes,{headers:{'Content-Type':'application/json'}}));
+  }
+}
 const allowed=new Set([...CORE,...AUX,...AUX.map(p=>'data/'+p)].map(url));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -52,6 +78,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
     const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js','liquid-glass.css'].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
     await Promise.all(responses.map(([u,r])=>cache.put(u,r)));
     await preservePreviouslyAvailableEducation();
+    await refreshSavedPrimaryPacks();
   }catch(err){await caches.delete(CACHE);throw err}
   // Do not activate over an open lesson. Browser activates when previous clients close.
 })()));

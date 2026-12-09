@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.65 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.66 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -436,3 +436,37 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 
 .top :is(.header-theme,.header-settings,#globalMentor), #starVoice :is(#svOpen,#svMic,#svRead), .star-placeholder #svOpen { border-radius: 999px; }
 #mobile.mobile button { transform: none !important; }
+
+/* Handbook visuals scroll inside the lesson on narrow screens. */
+.primary-book-table {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.primary-book-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.primary-book-table caption, .primary-book-figure figcaption {
+  text-align: start;
+  font-weight: 700;
+  padding-block: 0 8px;
+}
+.primary-book-table :is(th,td) {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+}
+.primary-book-table thead th { background: var(--control-fill); }
+.primary-book-figure {
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  background: var(--control-fill);
+  border-radius: 14px;
+}
+.primary-book-figure svg { display: block; width: min(100%, 400px); height: auto; margin: auto; }
+.primary-book-figure svg text { fill: currentColor; stroke: none; font-size: 13px; }
+.primary-book-figure pre { margin: 0; font: 1.15rem/1.35 ui-monospace, monospace; }
+.primary-fraction-row { display: flex; align-items: center; gap: 12px; margin-block: 8px; }
+.primary-fraction-strip { display: flex; flex: 1; align-items: stretch; height: 23px; max-width: 360px; }
+.primary-fraction-strip i { flex: 1; border: 1px solid var(--edge); }
+.primary-fraction-strip .filled { background: var(--zg-focus); }
