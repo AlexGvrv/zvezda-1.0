@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.61 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.62 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -18,6 +18,9 @@
   --zg-award: #97edc6;
   --zg-star: #ece0ff;
   --zg-focus: #e8dbff;
+  --dock-study-active: #5dccff;
+  --dock-exam-active: #ffda59;
+  --dock-progress-active: #6cf1a3;
   --zg-line: 1px;
   --zg-card-radius: 24px;
   --zg-control-radius: 15px;
@@ -47,6 +50,9 @@ body.light {
   --zg-award: #126648;
   --zg-star: #6441a1;
   --zg-focus: #552991;
+  --dock-study-active: #1264c2;
+  --dock-exam-active: #975900;
+  --dock-progress-active: #117447;
 }
 body[data-prism-section="academy"] { --zg-section: var(--zg-math); }
 body[data-prism-section="examHub"] { --zg-section: var(--zg-exam); }
@@ -57,6 +63,9 @@ body[data-prism-section="progress"] { --zg-section: var(--zg-award); }
 body {
   --zg-section: var(--zg-star);
   --section-action-tint: 25%;
+  --section-tinted-base: #20232b;
+  --section-control-tint: 13%;
+  --section-selection-tint: 21%;
   --page-fill: #191625;
   --panel-fill: #242032;
   --control-fill: #332c45;
@@ -74,6 +83,9 @@ body {
 }
 body.light {
   --section-action-tint: 19%;
+  --section-tinted-base: #fff;
+  --section-control-tint: 9%;
+  --section-selection-tint: 15%;
   --page-fill: #f3f1f8;
   --panel-fill: #fff;
   --control-fill: #eee9f6;
@@ -100,6 +112,18 @@ body.light {
   }
 }
 #main :is(.eyebrow,.tile > span:last-child:not(.symbol)) { color: var(--zg-section); }
+
+/* Apply section colors to content controls without changing the enclosing shell. */
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main {
+  --accent: var(--zg-section);
+}
+@supports (color: color-mix(in srgb, white, black)) {
+  body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main {
+    --control-fill: color-mix(in srgb,var(--zg-section) var(--section-control-tint),var(--section-tinted-base));
+    --selected-fill: color-mix(in srgb,var(--zg-section) var(--section-selection-tint),var(--section-tinted-base));
+    --action-fill: color-mix(in srgb,var(--zg-section) var(--section-action-tint),var(--section-tinted-base));
+  }
+}
 
 #main :is(.glass,.glass.tile,.glass.hero), body.light #main .glass.hero, .zg-card {
   background: var(--panel-fill);
@@ -209,6 +233,22 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   box-shadow: none;
   font-weight: 750;
 }
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main :is(h1,h2,h3,h4,h5,h6,summary,label,.academy-class-heading strong,.academy-controls .row.between > strong),
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main button {
+  color: var(--zg-section);
+}
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main button:where(:not(.primary,.academy-wheel button,[aria-pressed="true"],.active,.answered)) {
+  background-color: var(--control-fill);
+}
+body[data-prism-section="examHub"] #main .numgrid button.answered:not(.active) {
+  background-color: var(--selected-fill);
+  color: var(--zg-section);
+}
+body[data-prism-section="academy"] #main .academy-wheel .btn {
+  color: var(--muted);
+  color: color-mix(in srgb,var(--zg-section) 70%,var(--muted));
+}
+body[data-prism-section="academy"] #main .academy-wheel .academy-wheel-near { color: var(--zg-section); }
 #main .btn:disabled, #starVoice button:disabled { opacity: .63; box-shadow: none; }
 @media (hover:hover) {
   #main :is(.btn,.tile,.tab):hover:not(:disabled):where(:not(.academy-wheel button,.primary)) {
@@ -230,6 +270,9 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   box-shadow: none;
 }
 :is(.zg-input,.answer,.notearea,#svPanel #svInput)::placeholder { color: var(--muted); }
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="color"],[type="hidden"]),textarea,select) {
+  background-color: var(--control-fill);
+}
 :is(.zg-progress,progress,.bar,.progress-mastery-meter) { accent-color: var(--zg-practice); border-radius: 999px; }
 .bar { background-color: var(--control-fill); }
 .bar > i { background-image: linear-gradient(90deg,var(--zg-math),var(--zg-practice)); }
@@ -291,10 +334,10 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #mobile.mobile button.active { touch-action: none; cursor: grab; }
 #mobile.mobile button.active::before { content: none; }
 #mobile.mobile button[data-action="home"] { --nav-color: var(--zg-star); }
-#mobile.mobile button[data-action="academy"] { --nav-color: var(--zg-math); }
-#mobile.mobile button[data-action="examHub"] { --nav-color: var(--zg-exam); }
+#mobile.mobile button[data-action="academy"] { --nav-color: var(--zg-math); --nav-color-active: var(--dock-study-active); }
+#mobile.mobile button[data-action="examHub"] { --nav-color: var(--zg-exam); --nav-color-active: var(--dock-exam-active); }
 #mobile.mobile button[data-action="masterHub"] { --nav-color: var(--zg-game); }
-#mobile.mobile button[data-action="progress"] { --nav-color: var(--zg-award); }
+#mobile.mobile button[data-action="progress"] { --nav-color: var(--zg-award); --nav-color-active: var(--dock-progress-active); }
 #mobile.mobile button svg, .zg-neon {
   width: 25px; height: 25px;
   color: var(--nav-color,var(--zg-star));
@@ -304,7 +347,13 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #mobile.mobile button:is(.active,.lens-preview) svg {
   opacity: 1; stroke-width: 2.2;
 }
-#mobile.mobile.lens-dragging button.active:not(.lens-preview) svg { opacity: .66; stroke-width: 1.7; }
+#mobile.mobile button:is([data-action="academy"],[data-action="examHub"],[data-action="progress"]):is(.active,.lens-preview) svg {
+  color: var(--nav-color-active);
+  filter: drop-shadow(0 0 3px color-mix(in srgb,currentColor 55%,transparent));
+}
+#mobile.mobile.lens-dragging button.active:not(.lens-preview) svg {
+  color: var(--nav-color,var(--zg-star)); filter: none; opacity: .66; stroke-width: 1.7;
+}
 #mobile.mobile .dock-lens, .zg-lens {
   position: absolute;
   left: 0; top: 0;
