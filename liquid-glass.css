@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.63 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.64 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -155,13 +155,54 @@ body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-p
   line-height: 1.2;
   letter-spacing: -.02em;
 }
-#main > .section-list-title + :is(#academyTopics,.exam-variants) { margin-top: 10px !important; }
+#main > .academy-topics-heading + #academyTopics,
+#main > .exam-variants-heading + .exam-variants { margin-top: 8px !important; }
+#main .glass.academy-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+}
+.academy-class-meta, .academy-class-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+}
+.academy-class-meta { justify-content: space-between; flex-wrap: wrap; }
+.academy-class-meta small { color: var(--muted); }
+@media (max-width: 360px) {
+  .academy-progress-label { display: none; }
+}
 #main .academy-controls .academy-class-heading strong { color: var(--text); }
+.academy-levels, .exam-mode, .exam-variant-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.academy-levels .btn { flex: 1 1 auto; }
+#main :is(.academy-levels,.exam-mode,.exam-variant-actions) .btn {
+  min-height: 44px;
+  padding: 7px 12px;
+  font-size: .9rem;
+}
+.academy-topics-heading {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(120px,43%);
+  align-items: center;
+  gap: 10px;
+}
+#main > .academy-topics-heading { margin-top: 12px !important; }
+#main :is(.academy-topics-heading,.exam-variants-heading) h2 { margin: 0; }
+#main .academy-topics-heading .answer { min-height: 44px; padding: 9px 12px; }
+#main #academyTopics .academy-course { margin: 0; padding-block: 14px; }
 #main .academy-course > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-block: 6px;
   font-size: 1.15rem;
 }
 #main .academy-course > summary::after {
@@ -173,8 +214,34 @@ body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-p
   transform: rotate(45deg);
 }
 #main .academy-course[open] > summary::after { transform: rotate(225deg); }
-#main .academy-topic h3 { font-weight: 650; line-height: 1.32; }
-#main .academy-topic-actions .btn { font-weight: 650; min-height: 44px; }
+#main .academy-topic { gap: 5px 12px; padding-block: 8px; }
+#main .academy-topic h3 { font-weight: 700; line-height: 1.32; }
+#main .academy-topic-actions .btn { font-weight: 650; min-height: 44px; padding: 7px 12px; }
+.exam-variants-heading, .exam-variant-sources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+.exam-variant-sources small { color: var(--muted); }
+#main .exam-variant { display: grid; align-content: space-between; gap: 12px; }
+#main .exam-variant-info h3 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.22; }
+.exam-variant-info small { color: var(--muted); }
+#main .exam-variant-actions .primary { min-width: 88px; }
+#main .glass.progress-next {
+  display: grid;
+  gap: 12px;
+  background: var(--panel-fill);
+  background: color-mix(in srgb,var(--zg-section) 7%,var(--panel-fill));
+}
+#main .progress-next-copy { gap: 6px; }
+#main .progress-next-actions { align-items: center; }
+@media (min-width: 681px) {
+  #main .glass.academy-controls:has(.academy-levels) { grid-template-columns: minmax(0,1fr) minmax(0,.8fr); align-items: center; }
+  .academy-class-meta { grid-column: 1 / -1; }
+  #main .glass.progress-next { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+}
 
 #main :is(.glass,.glass.tile,.glass.hero), body.light #main .glass.hero, .zg-card {
   background: var(--panel-fill);
@@ -186,7 +253,6 @@ body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-p
 }
 #main .glass.hero { padding-block: clamp(24px, 5vw, 40px); }
 #main .glass.hero::after { content: none; }
-#main .glass.academy-controls { border: 1px solid transparent; }
 #main .grade-hero .row { margin-top: 16px; }
 #main .grade-hero .row .primary { flex-grow: 0; }
 @media (max-width: 580px) {

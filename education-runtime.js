@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.63 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.63'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.64 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.64'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -746,20 +746,23 @@ function gradeAcademy(){
  const profile=profileGrade(),trackId=state.academyTrack,grade=schoolGradeOf(trackId)||profile;
  const grades=Array.from({length:profile},(_,i)=>i+1);
  const rules=pool(trackId),mastered=rules.filter(r=>stat(r.id).mastered).length;
- return head('Учёба','Выбери класс, открой правило и сразу перейди к практике.')+`
- <section class="glass stack academy-controls">
-   <div class="row between academy-class-heading"><strong>Мой класс: ${profile}</strong></div>
+ return head('Учёба')+`
+ <section class="glass academy-controls" aria-label="Настройки списка тем">
+   <div class="academy-class-meta">
+     <div class="academy-class-heading"><strong>Мой класс: ${profile}</strong></div>
+     <small title="Освоено ${mastered} из ${rules.length} навыков"><span class="academy-progress-label">Освоено </span>${mastered} из ${rules.length}</small>
+   </div>
    <div class="academy-wheel-frame">
      <div class="academy-wheel" role="group" aria-label="Класс для обучения">
        ${grades.map(n=>btn('academyWheel',String(n),n===grade?'academy-wheel-current academy-wheel-near':'',`data-id="${n}" aria-label="${n} класс" aria-pressed="${n===grade}" tabindex="${n===grade?0:-1}"`)).join('')}
      </div>
    </div>
-   ${grade>=7?`<div class="tabs">${['b','a'].filter(level=>allowedTrack(`school${grade}${level}`)).map(level=>btn('academyLevel',level==='b'?'Базовый':'Углублённый',trackId.endsWith(level)?'primary':'',`data-id="school${grade}${level}" aria-pressed="${trackId.endsWith(level)}"`)).join('')}</div>`:''}
-   <small>Освоено ${mastered} из ${rules.length} навыков</small>
-   ${bar(rules.length?100*mastered/rules.length:0)}
-   <input id="academyQuery" class="answer" type="search" value="${esc(academyQuery)}" placeholder="Найти тему" aria-label="Найти тему в выбранном классе">
+   ${grade>=7?`<div class="academy-levels" role="group" aria-label="Уровень обучения">${['b','a'].filter(level=>allowedTrack(`school${grade}${level}`)).map(level=>btn('academyLevel',level==='b'?'Базовый':'Углублённый',trackId.endsWith(level)?'primary':'',`data-id="school${grade}${level}" aria-pressed="${trackId.endsWith(level)}"`)).join('')}</div>`:''}
  </section>
- <h2 class="section-list-title">${grade===profile?'Темы':`Темы ${grade}-го класса`}</h2>
+ <div class="academy-topics-heading">
+   <h2 class="section-list-title">${grade===profile?'Темы':`Темы ${grade}-го класса`}</h2>
+   <input id="academyQuery" class="answer" type="search" value="${esc(academyQuery)}" placeholder="Найти тему" aria-label="Найти тему в выбранном классе">
+ </div>
  <div id="academyTopics">${academyTopics(trackId)}</div>`;
 }
 function academyTopics(trackId){
@@ -770,11 +773,14 @@ function academyTopics(trackId){
  const query=academyQuery.toLocaleLowerCase('ru').replace(/ё/g,'е');
  const matches=text=>text.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(query);
  const seen=new Set();
- const courses=blocks.map((c,index)=>{
+ let firstCourse=true;
+ const courses=blocks.map(c=>{
    const rules=c.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{seen.add(id);return lookup(id)});
    const visible=rules.filter(r=>matches(r.name)||matches(r.group)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
    if(!visible.length)return '';
-   return `<details class="glass grade-course academy-course" ${query||index===0?'open':''}>
+   const expanded=query||firstCourse;
+   firstCourse=false;
+   return `<details class="glass grade-course academy-course" ${expanded?'open':''}>
      <summary><strong>${esc(c.course)}</strong></summary>
      <div class="academy-topic-list">${visible.map(r=>`
        <article class="academy-topic">
@@ -792,7 +798,48 @@ function academyTopics(trackId){
  return courses+materials||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
 }
 academyView=gradeAcademy;
-function gradeExamHub(){let ids=allowedExams(),e=state.exam,history=state.examReports||[];return head('Экзамены',`Подготовка для ${profileGrade()} класса · авторские варианты · ОГЭ/ЕГЭ и ВПР 5–10: 2027; ВПР 4: 2026`)+`${e?`<div class="glass stack"><strong>${e.done?'Последняя работа':'Начатая работа'} · ${esc(track(e.track)?.[1]||'')}</strong>${!ids.includes(e.track)?'<small>Работа из ранее выбранного класса. Она сохранена.</small>':''}${btn('exams',e.done?'Посмотреть результат':'Продолжить работу','primary')}</div>`:''}${ids.length?`<div class="glass stack"><h2 class="section-list-title">Режим работы</h2><div class="tabs">${btn('gradeExamMode','С таймером',ecMode==='timed'?'primary':'','data-id="timed"')}${btn('gradeExamMode','Без таймера',ecMode==='practice'?'primary':'','data-id="practice"')}</div></div><h2 class="section-list-title">Варианты</h2><div class="grid two exam-variants">${ids.map(id=>{let t=track(id);return `<div class="glass stack"><h3>${esc(t[1])}</h3><small>${rcNewCount(id)} заданий · ${id.startsWith('v')&&EC_PARTS[id].length===2?'2 × 45':t[4]} мин.</small>${btn('startExam','Начать вариант','primary',`data-id="${id}"`)}${btn('track','Темы подготовки','',`data-id="${id}"`)}</div>`}).join('')}</div>${btn('reference','Структура и источники')}`:`<div class="glass stack"><h2>Учись в своём темпе</h2><p>Для ${profileGrade()} класса в портале нет отдельного экзаменационного направления. Начни с обычной практики по школьным темам.</p>${btn('gradeCurrent','Учёба по моему классу','primary')}</div>`}${history.length?`<details class="glass"><summary>История работ · все классы</summary>${history.map((a,i)=>`<div class="row between"><span>${esc(track(a.track)[1])} · ${new Date(a.finished).toLocaleDateString('ru-RU')}</span>${btn('ecReport','Разбор','',`data-id="${i}"`)}</div>`).join('')}</details>`:''}`}
+function gradeExamHub(){
+ const grade=profileGrade(),ids=allowedExams(),exam=state.exam,history=state.examReports||[];
+ const examStatus=exam?`<section class="glass stack">
+   <h2>${exam.done?'Последняя работа':'Начатая работа'} · ${esc(track(exam.track)?.[1]||'')}</h2>
+   ${ids.includes(exam.track)?'':'<small>Работа из ранее выбранного класса. Она сохранена.</small>'}
+   ${btn('exams',exam.done?'Посмотреть результат':'Продолжить работу','primary')}
+ </section>`:'';
+ const modes=['timed','practice'].map(mode=>btn('gradeExamMode',
+   mode==='timed'?'С таймером':'Без таймера',ecMode===mode?'primary':'',
+   `data-id="${mode}" aria-pressed="${ecMode===mode}"`)).join('');
+ const variants=ids.map(id=>{
+   const option=track(id),duration=id.startsWith('v')&&EC_PARTS[id].length===2?'2 × 45':option[4];
+   return `<article class="glass exam-variant">
+     <div class="exam-variant-info">
+       <h3>${esc(option[1])}</h3>
+       <small>${rcNewCount(id)} заданий · ${duration} мин.</small>
+     </div>
+     <div class="exam-variant-actions">
+       ${btn('startExam','Начать','primary',`data-id="${id}" aria-label="Начать вариант: ${esc(option[1])}"`)}
+       ${btn('track','Темы подготовки','',`data-id="${id}"`)}
+     </div>
+   </article>`;
+ }).join('');
+ const available=ids.length?`
+   <div class="exam-variants-heading">
+     <h2 class="section-list-title">Варианты</h2>
+     <div class="exam-mode" role="group" aria-label="Режим работы">${modes}</div>
+   </div>
+   <div class="grid two exam-variants">${variants}</div>
+   <div class="exam-variant-sources">
+     <small>ОГЭ, ЕГЭ и ВПР 5–10 — 2027. ВПР 4 — 2026.</small>
+     ${btn('reference','Структура и источники')}
+   </div>`:`<section class="glass stack">
+     <h2>Учись в своём темпе</h2>
+     <p>Для ${grade} класса в портале нет отдельного экзаменационного направления. Начни с обычной практики по школьным темам.</p>
+     ${btn('gradeCurrent','Учёба по моему классу','primary')}
+   </section>`;
+ const reports=history.length?`<details class="glass"><summary>История работ · все классы</summary>${history.map((item,index)=>
+   `<div class="row between"><span>${esc(track(item.track)[1])} · ${new Date(item.finished).toLocaleDateString('ru-RU')}</span>${btn('ecReport','Разбор','',`data-id="${index}"`)}</div>`).join('')}</details>`:'';
+ return head('Экзамены',`Авторские варианты для ${grade}-го класса.`)
+   +(exam?.done?'':examStatus)+available+(exam?.done?examStatus:'')+reports;
+}
 function gradeMaster(){return head('Мастерская','Исследуй математику, строй фигуры и решай головоломки.')+`<div class="grid two">${gradeTile('mind','Игры и головоломки','Территория мысли · разные уровни','✦')}${gradeTile('workshop','Геометрия','Построения, доказательства и 3D · преимущественно 7–11 классы','△')}${gradeTile('visuals','Наглядная математика','Дроби, углы, функции и другие модели','◇')}${gradeTile('lab','Графики и модели','Исследование функций · преимущественно 7–11 классы','⌁')}${gradeTile('steps','Решение по шагам','Тренажёры с подсказками','✎')}${gradeTile('geo','Геометрические чертежи','Наглядные построения','▱')}</div>`}
 const gradeOldSettings=settings;settings=function(){return `<div class="glass row between"><strong>Школьный класс: ${profileGrade()||'не выбран'}</strong>${btn('gradeProfile','Изменить класс','primary')}</div>`+gradeOldSettings()};
 const gradeOldRender=render;render=function(){normalizeGrade();if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';if(['gradeProfile','examHub','masterHub'].includes(page)){nav();$('#main').innerHTML=page==='gradeProfile'?gradeProfile():page==='examHub'?gradeExamHub():gradeMaster();return}gradeOldRender();let p=gradeParent();if(!['home','academy','progress','settings'].includes(page)){let el=document.createElement('div');el.className='grade-back';el.innerHTML=btn(p==='academy'?'academy':p==='examHub'?'examHub':p==='masterHub'?'masterHub':'progress','← '+(gradeNav.find(x=>x[0]===p)?.[2]||'Главная'));$('#main').prepend(el)}};
@@ -1311,7 +1358,8 @@ function progress(){
  const review=attempted.filter(({s})=>s.lastWrong||(s.due>0&&s.due<=now))
    .sort((a,b)=>Number(b.s.lastWrong)-Number(a.s.lastWrong)||a.s.due-b.s.due);
  const hasSession=state.session&&!state.session.done;
- const next=mentorLocked()?btn('exams','Вернуться к экзамену','primary')
+ const activeExam=mentorLocked();
+ const next=activeExam?btn('exams','Вернуться к экзамену','primary')
    :hasSession?btn('resumeSession','Продолжить тренировку','primary')
    :review.length?btn('paPractice','Повторить тему','primary',`data-id="${review[0].r.id}"`)
    :btn('academy',attempted.length?'Выбрать тему':'Начать учиться','primary');
@@ -1323,6 +1371,16 @@ function progress(){
  }
  const history=state.history.slice().sort((a,b)=>b.date-a.date);
  return `${head('Мой прогресс',grade===1?'Темы 1 класса':grade>1?`Темы 1–${grade} классов`:'Выбери класс, чтобы увидеть темы')}
+ <section class="glass progress-next" aria-labelledby="progressNext">
+   <div class="progress-next-copy stack">
+     <h2 id="progressNext">Следующий шаг</h2>
+     ${activeExam?'<p class="muted">У тебя есть начатый экзамен.</p>'
+       :hasSession?'<p class="muted">Открой тренировку с последнего задания.</p>'
+       :review.length?`<ul class="progress-review">${review.slice(0,3).map(({r,s})=>`<li><strong>${esc(r.name)}</strong><small>${s.lastWrong?'Последняя попытка с ошибкой':'Пора повторить по расписанию'}</small></li>`).join('')}</ul>`
+       :`<p class="muted">${attempted.length?'На сегодня нет тем, которые пора повторить.':'Выбери тему и реши первое задание.'}</p>`}
+   </div>
+   <div class="progress-next-actions row">${next}${attempted.length?btn('route','Мой маршрут'):''}</div>
+ </section>
  <div class="progress-overview">
    <section class="glass stack progress-mastery" aria-labelledby="progressMastery">
      <h2 id="progressMastery">Освоение тем</h2>
@@ -1333,14 +1391,8 @@ function progress(){
      </div>
      <div class="progress-mastery-key"><span>Начато тем: ${attempted.length}</span><span>Самостоятельно верно: ${independent}</span></div>
    </section>
-   <section class="glass stack progress-next" aria-labelledby="progressNext">
-     <h2 id="progressNext">Следующий шаг</h2>
-     ${review.length?`<ul class="progress-review">${review.slice(0,3).map(({r,s})=>`<li><strong>${esc(r.name)}</strong><small>${s.lastWrong?'Последняя попытка с ошибкой':'Пора повторить по расписанию'}</small></li>`).join('')}</ul>`
-     :`<p class="muted">${attempted.length?'На сегодня нет тем, которые пора повторить.':'Реши первое задание, и здесь появятся подсказки для повторения.'}</p>`}
-     <div class="row">${next}${attempted.length?btn('route','Мой маршрут'):''}</div>
-   </section>
+   ${weeklyView(currentLog)}
  </div>
- ${weeklyView(currentLog)}
  <div class="glass stack">
    <div class="row between"><h2>Разделы математики</h2>${btn('paMap','Карта знаний')}</div>
    ${attempted.length?`<div class="progress-groups">${[...groups].filter(([,g])=>g.started).sort((a,b)=>b[1].started-a[1].started).map(([name,g])=>`<div class="progress-group"><div class="row between"><strong>${esc(name)}</strong><small>${g.mastered}/${g.total} освоено</small></div>
@@ -1366,7 +1418,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.63',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.64',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1391,9 +1443,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.63</small>
+   <small>✦ ЗВЕЗДА · RC1.5.64</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Заголовки и кнопки в разделах легче отличать с первого взгляда.</p>
+   <p>Темы в «Учёбе», варианты экзаменов и следующий шаг в «Прогрессе» стали заметнее.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
