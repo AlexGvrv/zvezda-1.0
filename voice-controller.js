@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.57 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.58 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.57')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.58')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -18,11 +18,92 @@ document.body.append(W); const el=id=>W.querySelector('#'+id); const panel=el('s
 const chatBody=document.createElement('div');chatBody.className='sv-chat-body';answer.before(chatBody);chatBody.append(answer,choices);const topBar=panel.querySelector('.sv-top');topBar.prepend(panel.querySelector('.sv-orb'),status);const backdrop=document.createElement('div');backdrop.id='svBackdrop';backdrop.hidden=true;panel.before(backdrop);backdrop.addEventListener('click',()=>close(true));const starTitle=document.createElement('strong');starTitle.className='sv-title';starTitle.textContent='Звёздочка';
 topBar.insertBefore(starTitle,status);
 cleanInfo(topBar,'Голос и безопасность',[...safetyNote.children]);
+panel.tabIndex=-1;
+panel.setAttribute('role','dialog');
+panel.setAttribute('aria-label','Звёздочка');
+const launcher=el('svOpen');
+const chatClose=document.createElement('button');
+chatClose.id='svClose';
+chatClose.type='button';
+chatClose.className='btn';
+chatClose.setAttribute('aria-label','Закрыть Звёздочку');
+chatClose.textContent='×';
+chatClose.addEventListener('click',()=>close(true));
+topBar.append(chatClose);
 const commandDock=document.createElement('div');commandDock.className='sv-command-dock';panel.insertBefore(commandDock,el('svForm'));
 function placeStarChoices(){const short=choices.children.length>0&&[...choices.children].every(b=>b.classList.contains('sv-short'));choices.classList.toggle('sv-command-grid',short);const target=short?commandDock:chatBody;if(choices.parentNode!==target)target.append(choices);commandDock.hidden=!short;}
-function starChatLayout(){if(panel.hidden)return;const vv=window.visualViewport;const h=vv?.height||window.innerHeight,w=vv?.width||window.innerWidth;const top=vv?.offsetTop||0,left=vv?.offsetLeft||0;const keyboard=h<window.innerHeight-100||document.activeElement===input;const width=Math.min(560,Math.max(1,w-24));const height=Math.min(keyboard?Math.max(1,h-16):Math.max(1,h-32),keyboard?620:Math.round(h*.86),680);panel.classList.toggle('sv-keyboard',keyboard);panel.style.setProperty('--sv-modal-width',width+'px');panel.style.setProperty('--sv-modal-left',(left+(w-width)/2)+'px');panel.style.setProperty('--sv-top-edge',(top+(h-height)/2)+'px');panel.style.setProperty('--sv-chat-height',height+'px');}
-let svLayoutFrame=0;function queueStarLayout(){cancelAnimationFrame(svLayoutFrame);svLayoutFrame=requestAnimationFrame(starChatLayout);}
-window.addEventListener('resize',queueStarLayout);window.visualViewport?.addEventListener('resize',queueStarLayout);window.visualViewport?.addEventListener('scroll',queueStarLayout);input.addEventListener('focus',queueStarLayout);input.addEventListener('blur',queueStarLayout);new MutationObserver(placeStarChoices).observe(choices,{childList:true});placeStarChoices();
+function starChatLayout(){
+ if(!opened)return;
+ const viewport=window.visualViewport;
+ const height=viewport?.height||window.innerHeight;
+ const width=viewport?.width||window.innerWidth;
+ const top=viewport?.offsetTop||0;
+ const left=viewport?.offsetLeft||0;
+ const compact=height<window.innerHeight-100;
+ const chatWidth=Math.min(560,Math.max(1,width-24));
+ const chatHeight=Math.min(compact?Math.max(1,height-16):Math.round(height*.86),680);
+ panel.classList.toggle('sv-keyboard',compact);
+ panel.style.setProperty('--sv-modal-width',chatWidth+'px');
+ panel.style.setProperty('--sv-modal-left',(left+(width-chatWidth)/2)+'px');
+ panel.style.setProperty('--sv-top-edge',(top+(height-chatHeight)/2)+'px');
+ panel.style.setProperty('--sv-chat-height',chatHeight+'px');
+}
+let svLayoutFrame=0;
+function queueStarLayout(){
+ if(svLayoutFrame)return;
+ svLayoutFrame=requestAnimationFrame(()=>{
+  svLayoutFrame=0;
+  starChatLayout();
+ });
+}
+window.addEventListener('resize',queueStarLayout);
+window.visualViewport?.addEventListener('resize',queueStarLayout);
+window.visualViewport?.addEventListener('scroll',queueStarLayout);
+new MutationObserver(placeStarChoices).observe(choices,{childList:true});
+placeStarChoices();
+
+const reducedStarMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let starAnimations=[];
+let collapsedChat={transform:'translate(18px, 30px) scale(.86)',opacity:0};
+function stopStarMotion(){
+ for(const animation of starAnimations)animation.cancel();
+ starAnimations=[];
+}
+function animateStarChat(entering,complete){
+ const expandedChat={transform:'none',opacity:1};
+ const from=entering?collapsedChat:{
+  transform:getComputedStyle(panel).transform,
+  opacity:Number(getComputedStyle(panel).opacity)
+ };
+ const backdropOpacity=entering?0:Number(getComputedStyle(backdrop).opacity);
+ stopStarMotion();
+ if(reducedStarMotion.matches||typeof panel.animate!=='function'){
+  complete();
+  return;
+ }
+ const duration=entering?280:190;
+ const timing={duration,easing:entering?'cubic-bezier(.18,.75,.3,1)':'cubic-bezier(.4,0,.7,.25)',fill:'both'};
+ const animations=[
+  panel.animate([from,entering?expandedChat:collapsedChat],timing),
+  backdrop.animate([{opacity:backdropOpacity},{opacity:entering?1:0}],timing)
+ ];
+ starAnimations=animations;
+ animations[0].finished.then(()=>{
+  if(starAnimations!==animations)return;
+  complete();
+  stopStarMotion();
+ },()=>{});
+}
+function alignStarMotion(anchor){
+ const box=panel.getBoundingClientRect();
+ const fromLeft=anchor.left+anchor.width/2-box.left;
+ const fromTop=anchor.top+anchor.height/2-box.top;
+ const x=Math.max(0,Math.min(box.width,fromLeft));
+ const y=Math.max(0,Math.min(box.height,fromTop));
+ panel.style.transformOrigin=x+'px '+y+'px';
+ const shift=(distance,size)=>Math.max(-54,Math.min(54,(distance-size/2)*.16));
+ collapsedChat={transform:`translate(${shift(fromLeft,box.width)}px, ${shift(fromTop,box.height)}px) scale(.86)`,opacity:0};
+}
 let opened=false, rec=null, epoch=0, timer=null, utter=null, phase='idle', selected='', candidates=[], gradePending=0, last='', step=0, lastGrade=0;
 const blocked=()=>!voiceEnabled()||mentorGlobalBlocked() || !!(state.exam&&!state.exam.done) || !!(state.session&&!state.session.done&&state.session.type==='diagnostic');
 const voiceSessionAllowed=()=>!blocked()&&!document.hidden&&consent.accepted&&!D.open;
@@ -105,9 +186,46 @@ function show(text,auto=true){last=guardOutputText(text)?starGrammar(cleanFemale
  voiceReplyContext=null;
  const task=speak(last,ctx), turn=voiceTurn;void task.finally(()=>{if(turn===voiceTurn&&talk)resumeTalk()})}else if(talk){endTalk();stopAudio();}}
 function resetContext(){lessonHelp=null;starDialog=null;selected='';candidates=[];gradePending=0;step=0;choices.replaceChildren();}
-function close(keepModel=false){endTalk();stopAudio();opened=false;pausePack();auroraCancelLoad();auroraManual=false;if(keepModel!==true)freeModel();closeAudioContext();panel.hidden=true;backdrop.hidden=true;input.blur();el('svOpen').setAttribute('aria-expanded','false');input.value='';answer.textContent='';last='';packUI();resetContext();}
-function sync(){if(blocked()||!consent.accepted){if(opened)close();el('svOpen').hidden=true;return}el('svOpen').hidden=false;if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
-function open(){if(blocked()||!consent.accepted)return;watchMicPermission();opened=true;panel.hidden=false;backdrop.hidden=false;starChatLayout();el('svOpen').setAttribute('aria-expanded','true');lastGrade=profileGrade();applyVoicePrefs();refreshTts();packUI();if(openLessonHelp()){void prepareAll();return}show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);void prepareAll();}
+function close(keepModel=false,instant=false){
+ const restoreFocus=panel.contains(document.activeElement);
+ endTalk();stopAudio();opened=false;pausePack();auroraCancelLoad();auroraManual=false;
+ if(keepModel!==true)freeModel();
+ closeAudioContext();
+ input.blur();
+ panel.inert=true;
+ const finish=()=>{
+  panel.hidden=true;
+  backdrop.hidden=true;
+  launcher.setAttribute('aria-expanded','false');
+  input.value='';answer.textContent='';last='';packUI();resetContext();
+  if(restoreFocus&&!instant&&!launcher.hidden)launcher.focus({preventScroll:true});
+ };
+ if(instant||document.hidden||panel.hidden){
+  stopStarMotion();
+  finish();
+ } else {
+  animateStarChat(false,finish);
+ }
+}
+function sync(){if(blocked()||!consent.accepted){if(opened)close(false,true);el('svOpen').hidden=true;return}el('svOpen').hidden=false;if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
+function open(){
+ if(blocked()||!consent.accepted)return;
+ const anchor=launcher.getBoundingClientRect();
+ watchMicPermission();
+ opened=true;
+ panel.inert=false;
+ panel.hidden=false;
+ backdrop.hidden=false;
+ starChatLayout();
+ alignStarMotion(anchor);
+ launcher.setAttribute('aria-expanded','true');
+ animateStarChat(true,()=>{});
+ panel.focus({preventScroll:true});
+ lastGrade=profileGrade();applyVoicePrefs();refreshTts();packUI();
+ if(openLessonHelp()){void prepareAll();return}
+ show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);
+ void prepareAll();
+}
 function option(label,fn){let b=document.createElement('button');b.type='button';b.className='btn';if(['Правило','Пример','По шагам','Практика'].includes(label))b.classList.add('sv-short');b.textContent=label;b.addEventListener('click',()=>{if(!ready())return;stopAudio();fn()});choices.append(b)}
 
 // The floating tutor follows the exact lesson without navigating or replacing its exercise.
@@ -824,5 +942,5 @@ el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;void prepareAu
 el('svCheck').addEventListener('click',downloadVosk);
 el('svInstall').addEventListener('click',downloadVosk);
 refreshTts();
-el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
+el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',()=>close(false,true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
 })();
