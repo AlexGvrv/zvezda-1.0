@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.54 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.54'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.55 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.55'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -717,8 +717,10 @@ function gradeAcademy(){
  return head('Учёба','Выбери класс, открой правило и сразу перейди к практике.')+`
  <section class="glass stack academy-controls">
    <div class="row between academy-class-heading"><strong>Мой класс: ${profile}</strong></div>
-   <div class="academy-wheel" role="group" aria-label="Класс для обучения">
-     ${grades.map(n=>btn('academyWheel',String(n),n===grade?'academy-wheel-current':'',`data-id="${n}" aria-label="${n} класс" aria-pressed="${n===grade}" tabindex="${n===grade?0:-1}"`)).join('')}
+   <div class="academy-wheel-frame">
+     <div class="academy-wheel" role="group" aria-label="Класс для обучения">
+       ${grades.map(n=>btn('academyWheel',String(n),n===grade?'academy-wheel-current academy-wheel-near':'',`data-id="${n}" aria-label="${n} класс" aria-pressed="${n===grade}" tabindex="${n===grade?0:-1}"`)).join('')}
+     </div>
    </div>
    ${grade>=7?`<div class="tabs">${['b','a'].filter(level=>allowedTrack(`school${grade}${level}`)).map(level=>btn('academyLevel',level==='b'?'Базовый':'Углублённый',trackId.endsWith(level)?'primary':'',`data-id="school${grade}${level}" aria-pressed="${trackId.endsWith(level)}"`)).join('')}</div>`:''}
    <div class="row between"><strong>${grade} класс</strong><small>Освоено ${mastered} из ${rules.length} навыков</small></div>
@@ -1331,7 +1333,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.54',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.55',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1348,7 +1350,7 @@ function auRefresh(){
 }
 function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
-function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.54</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Liquid Glass работает в лёгком режиме Lite.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
+function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.55</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Обновлены прокрутка классов и положение кнопки Звёздочки.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
 async function auTick(check=false){
  if(!stReg||auBusy)return;
  auBusy=true;
@@ -1518,22 +1520,33 @@ function bindAcademyWheel(){
  const center=button=>button.offsetLeft+button.offsetWidth/2;
  const selected=wheel.querySelector('.academy-wheel-current');
  if(!selected)return;
- const start=center(selected)-wheel.clientWidth/2;
- wheel.scrollLeft=start;
- function selectCentered(){
-   if(!wheel.isConnected||Math.abs(wheel.scrollLeft-start)<2)return;
+ wheel.scrollLeft=center(selected)-wheel.clientWidth/2;
+ let highlighted=selected,frame=0,timer;
+ const hasScrollEnd='onscrollend' in wheel;
+ function updateHighlight(){
+   frame=0;
+   if(!wheel.isConnected)return;
    const middle=wheel.scrollLeft+wheel.clientWidth/2;
    const nearest=buttons.reduce((a,b)=>Math.abs(center(a)-middle)<Math.abs(center(b)-middle)?a:b);
-   if(nearest!==selected)selectAcademyTrack(`school${nearest.dataset.id}b`,false);
+   if(nearest!==highlighted){
+     highlighted.classList.remove('academy-wheel-near');
+     nearest.classList.add('academy-wheel-near');
+     highlighted=nearest;
+   }
  }
- if('onscrollend' in wheel)wheel.addEventListener('scrollend',selectCentered);
- else{
-   let timer;
-   wheel.addEventListener('scroll',()=>{
+ function selectCentered(){
+   if(frame)cancelAnimationFrame(frame);
+   updateHighlight();
+   if(wheel.isConnected&&highlighted!==selected)selectAcademyTrack(`school${highlighted.dataset.id}b`,false);
+ }
+ wheel.addEventListener('scroll',()=>{
+   if(!frame)frame=requestAnimationFrame(updateHighlight);
+   if(!hasScrollEnd){
      clearTimeout(timer);
      timer=setTimeout(selectCentered,180);
-   },{passive:true});
- }
+   }
+ },{passive:true});
+ if(hasScrollEnd)wheel.addEventListener('scrollend',selectCentered);
 }
 const academyWheelRender=render;
 render=function(){
