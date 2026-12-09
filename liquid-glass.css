@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.57 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.58 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -123,6 +123,16 @@ body.light {
   backdrop-filter: none;
 }
 #starVoice #svPanel { background: var(--panel-fill) !important; }
+#starVoice #svForm :is(#svInput,.sv-row > .btn) {
+  height: 46px;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+#starVoice #svPanel #svInput:focus {
+  outline: none;
+  background: var(--selected-fill);
+  box-shadow: none;
+}
 .top { background: var(--page-fill); box-shadow: none; }
 .top .brand .logo { filter: none; }
 #svPanel, dialog.clean-dialog, #zvConsent { border-radius: 20px; }
@@ -204,11 +214,10 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 
 #mobile.mobile, body.light #mobile.mobile {
   isolation: isolate;
-  border: var(--zg-line) solid var(--zg-edge);
-  border-block-start-color: var(--zg-rim);
+  border: var(--zg-line) solid transparent;
   border-radius: var(--zg-dock-radius);
   background: linear-gradient(174deg,var(--zg-flash),transparent 35%,transparent 69%,var(--zg-floor)),var(--zg-card);
-  box-shadow: inset 0 1px 1px var(--zg-rim),inset 0 -4px 8px var(--zg-floor),0 9px 26px var(--zg-shadow);
+  box-shadow: inset 0 -4px 8px var(--zg-floor),0 9px 26px var(--zg-shadow);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   user-select: none;
@@ -219,7 +228,6 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   position: absolute;
   inset: 3px;
   border-radius: calc(var(--zg-dock-radius) - 3px);
-  border: 1px solid var(--zg-edge);
   background: radial-gradient(ellipse at 24% 0%,var(--zg-flash),transparent 66%);
   pointer-events: none;
 }
@@ -275,7 +283,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   #mobile.mobile,body.light #mobile.mobile {
-    background: var(--opaque); border-color: var(--zg-focus); box-shadow: none;
+    background: var(--opaque); box-shadow: none;
     -webkit-backdrop-filter:none; backdrop-filter:none;
   }
   #mobile.mobile .dock-lens { background:var(--opaque);border:2px solid var(--zg-focus);box-shadow:none; }
