@@ -1,0 +1,262 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.53 */
+/* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
+:root {
+  --zg-card: #251b48f2;
+  --zg-chrome: #21173fbc;
+  --zg-dock: #24174393;
+  --zg-modal: #2a2049f5;
+  --zg-control: #a48dde22;
+  --zg-inset: #100b2a46;
+  --zg-rim: #f0e5ff78;
+  --zg-edge: #d7c8fa42;
+  --zg-flash: #f3edff39;
+  --zg-floor: #8775bc36;
+  --zg-shadow: #0e072651;
+  --zg-theory: #d8e6ff;
+  --zg-practice: #8beedc;
+  --zg-math: #9cdbff;
+  --zg-exam: #ffda92;
+  --zg-game: #d3a9ff;
+  --zg-award: #97edc6;
+  --zg-star: #ece0ff;
+  --zg-focus: #e8dbff;
+  --zg-line: 1px;
+  --zg-card-radius: 24px;
+  --zg-control-radius: 15px;
+  --zg-dock-radius: 27px;
+  --zg-lens-radius: 20px;
+  --zg-depth: 0 9px 24px var(--zg-shadow);
+  --zg-blur: 14px;
+  --zg-chrome-blur: 8px;
+  --zg-glow: 5px;
+  --zg-ease: cubic-bezier(.22,.74,.24,1);
+  --zg-spring: cubic-bezier(.2,.82,.22,1.05);
+  --zg-touch: 145ms;
+  --zg-travel: 310ms;
+}
+body.light {
+  --zg-card: #faf6fdf4;
+  --zg-chrome: #f6f0ffce;
+  --zg-dock: #fdf7ff9f;
+  --zg-modal: #fcf8fff8;
+  --zg-control: #fdfaffac;
+  --zg-inset: #563a8b12;
+  --zg-rim: #ffffffef;
+  --zg-edge: #69569750;
+  --zg-flash: #ffffffc6;
+  --zg-floor: #a390d245;
+  --zg-shadow: #4027803a;
+  --zg-theory: #485e96;
+  --zg-practice: #147361;
+  --zg-math: #205e9c;
+  --zg-exam: #805315;
+  --zg-game: #6938aa;
+  --zg-award: #126648;
+  --zg-star: #6441a1;
+  --zg-focus: #552991;
+}
+:root[data-glass-quality="ultra"] { --zg-blur: 22px; --zg-chrome-blur: 12px; --zg-glow: 8px; }
+:root[data-glass-quality="lite"] { --zg-blur: 0px; --zg-chrome-blur: 0px; --zg-glow: 0px; --zg-touch: 80ms; --zg-travel: 130ms; }
+body[data-prism-section="academy"] { --zg-section: var(--zg-math); }
+body[data-prism-section="examHub"] { --zg-section: var(--zg-exam); }
+body[data-prism-section="masterHub"] { --zg-section: var(--zg-game); }
+body[data-prism-section="progress"] { --zg-section: var(--zg-award); }
+
+#main :is(.glass,.glass.tile,.glass.hero), .zg-card, #svPackages .sv-pack {
+  background: linear-gradient(155deg,var(--zg-flash),transparent 40%),var(--zg-card);
+  border: var(--zg-line) solid var(--zg-edge);
+  border-block-start-color: var(--zg-rim);
+  border-radius: var(--zg-card-radius);
+  box-shadow: inset 0 1px 0 var(--zg-flash),var(--zg-depth);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#main .glass.hero {
+  background: radial-gradient(ellipse at 2% 0%,var(--zg-flash),transparent 53%),
+    radial-gradient(ellipse at 95% 100%,var(--zg-floor),transparent 55%),var(--zg-card);
+}
+#main :is(.section,.page-head) :is(h1,h2) { text-decoration-color: var(--zg-section,var(--zg-star)); }
+#main :is(.theory-card,.academy-book,.problem) { --zg-section: var(--zg-theory); }
+#main :is(.sessioncard,.difficulty-panel) { --zg-section: var(--zg-practice); }
+#main .glass.tile :is(.symbol,.tag), #main .hero :is(.eyebrow,.tag) { color: var(--zg-section,var(--zg-star)); }
+
+.zg-panel, .top, #svPanel, #svPackages, dialog.clean-dialog, #zvConsent {
+  border-color: var(--zg-edge);
+  background: linear-gradient(166deg,var(--zg-flash),transparent 46%),var(--zg-modal);
+  box-shadow: inset 0 1px 0 var(--zg-rim),var(--zg-depth);
+}
+.top { background-color: var(--zg-chrome); border-block-end-color: var(--zg-edge); }
+.top, #mobile.mobile {
+  -webkit-backdrop-filter: blur(var(--zg-chrome-blur)) saturate(135%);
+  backdrop-filter: blur(var(--zg-chrome-blur)) saturate(135%);
+}
+#svPanel, dialog.clean-dialog, #zvConsent {
+  border-radius: var(--zg-card-radius);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+dialog::backdrop { background: #100a29a8; }
+
+:where(body,body.light) :is(.zg-button,.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-node),
+body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-node),
+#main :is(.btn,.tab,.classgrid button),
+#starVoice :is(#svOpen,#svMic,#svRead),
+.top :is(.header-theme,.header-settings,#globalMentor), .star-placeholder #svOpen {
+  background: radial-gradient(ellipse at var(--lx,33%) var(--ly,0%),var(--zg-flash),transparent 68%),var(--zg-control);
+  border: var(--zg-line) solid var(--zg-edge);
+  border-block-start-color: var(--zg-rim);
+  border-radius: var(--zg-control-radius);
+  box-shadow: inset 0 1px 0 var(--zg-flash),inset 0 -3px 6px var(--zg-inset);
+  transition: transform var(--zg-touch) var(--zg-ease),border-color var(--zg-touch);
+}
+#main .btn.primary, body.light #main .btn.primary, .btn.primary {
+  background: linear-gradient(145deg,var(--primary-a),var(--primary-b));
+  color: var(--primary-ink);
+  border-color: var(--zg-rim);
+  box-shadow: inset 0 1px 0 var(--zg-rim),0 4px 12px var(--zg-shadow);
+}
+#main :is(.btn,.tab,.classgrid button)[aria-pressed="true"], #main .tab.active {
+  border-color: var(--zg-focus);
+  box-shadow: inset 0 0 0 1px var(--zg-focus);
+  font-weight: 750;
+}
+#main .btn:disabled, #starVoice button:disabled { opacity: .63; box-shadow: none; }
+@media (hover:hover) {
+  #main :is(.btn,.tile,.tab):hover:not(:disabled) { border-color: var(--zg-focus); }
+}
+:is(.btn,.pill,.tab,.tile,.zg-button):active:not(:disabled) { transform: scale(.978); }
+:is(#main,#starVoice,.top,#mobile,.boot-wake,dialog) :is(button,input,textarea,select,summary,a):focus-visible {
+  outline: 2px solid var(--zg-focus);
+  outline-offset: 3px;
+}
+
+:is(.zg-input,.answer,.notearea,.mentor-shell textarea,.ec-panel textarea,#svPanel #svInput,dialog select) {
+  background: var(--zg-inset);
+  border: var(--zg-line) solid var(--zg-edge);
+  border-radius: var(--zg-control-radius);
+  color: var(--text);
+  box-shadow: inset 0 1px 4px var(--zg-inset);
+}
+:is(.zg-input,.answer,.notearea,#svPanel #svInput)::placeholder { color: var(--muted); }
+:is(.zg-progress,progress,.bar,.progress-mastery-meter) { accent-color: var(--zg-practice); border-radius: 999px; }
+.bar { background-color: var(--zg-inset); }
+.bar > i { background-image: linear-gradient(90deg,var(--zg-math),var(--zg-practice)); }
+:is(.zg-tooltip,.clean-info) {
+  background: linear-gradient(160deg,var(--zg-flash),transparent),var(--zg-control);
+  border-color: var(--zg-edge);
+  color: var(--text);
+}
+:is(.zg-switch,.zv-switch) { border-color: var(--zg-edge); box-shadow: inset 0 1px 3px var(--zg-inset); }
+.zv-auto-row input:checked + .zv-switch { border-color: var(--zg-practice); }
+
+#mobile.mobile, body.light #mobile.mobile {
+  isolation: isolate;
+  border: var(--zg-line) solid var(--zg-edge);
+  border-block-start-color: var(--zg-rim);
+  border-radius: var(--zg-dock-radius);
+  background: linear-gradient(174deg,var(--zg-flash),transparent 35%,transparent 69%,var(--zg-floor)),var(--zg-dock);
+  box-shadow: inset 0 1px 1px var(--zg-rim),inset 0 -4px 8px var(--zg-floor),0 9px 26px var(--zg-shadow);
+  -webkit-backdrop-filter: blur(var(--zg-blur)) saturate(150%);
+  backdrop-filter: blur(var(--zg-blur)) saturate(150%);
+  user-select: none;
+  touch-action: pan-y;
+}
+#mobile.mobile::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: calc(var(--zg-dock-radius) - 3px);
+  border: 1px solid var(--zg-edge);
+  background: radial-gradient(ellipse at 24% 0%,var(--zg-flash),transparent 66%);
+  pointer-events: none;
+}
+#mobile.mobile button {
+  z-index: 2;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  touch-action: pan-y;
+}
+#mobile.mobile button.active { touch-action: none; cursor: grab; }
+#mobile.mobile button.active::before { content: none; }
+#mobile.mobile button[data-action="home"] { --nav-color: var(--zg-star); }
+#mobile.mobile button[data-action="academy"] { --nav-color: var(--zg-math); }
+#mobile.mobile button[data-action="examHub"] { --nav-color: var(--zg-exam); }
+#mobile.mobile button[data-action="masterHub"] { --nav-color: var(--zg-game); }
+#mobile.mobile button[data-action="progress"] { --nav-color: var(--zg-award); }
+#mobile.mobile button svg, .zg-neon {
+  width: 25px; height: 25px;
+  color: var(--nav-color,var(--zg-star));
+  opacity: .79;
+  filter: drop-shadow(0 0 calc(var(--zg-glow) / 2) currentColor);
+  transition: color var(--zg-touch),opacity var(--zg-touch);
+}
+#mobile.mobile button:is(.active,.lens-preview) svg {
+  opacity: 1; stroke-width: 2.2;
+  filter: drop-shadow(0 0 var(--zg-glow) currentColor);
+}
+#mobile.mobile.lens-dragging button.active:not(.lens-preview) svg { opacity: .66; stroke-width: 1.7; }
+#mobile.mobile .dock-lens, .zg-lens {
+  position: absolute;
+  left: 0; top: 0;
+  width: var(--lens-w,0px); height: var(--lens-h,0px);
+  z-index: 1; pointer-events: none;
+  opacity: 0;
+  border: var(--zg-line) solid var(--zg-rim);
+  border-radius: var(--zg-lens-radius);
+  transform: translate3d(var(--lens-x,0px),var(--lens-y,0px),0) scale(var(--lens-scale-x,1),var(--lens-scale-y,1));
+  background: radial-gradient(ellipse at var(--lens-light,28%) 0%,var(--zg-flash),transparent 71%),
+    linear-gradient(160deg,color-mix(in srgb,var(--lens-color,var(--zg-star)) 24%,transparent),var(--zg-floor));
+  box-shadow: inset 0 2px 2px var(--zg-rim),inset 0 -4px 7px var(--zg-floor),0 4px 10px var(--zg-shadow);
+  transition: transform var(--zg-travel) var(--zg-spring),opacity var(--zg-touch);
+}
+#mobile.mobile .dock-lens.ready { opacity: 1; }
+#mobile.mobile .dock-lens::before {
+  content: '';
+  position: absolute; inset: 2px;
+  border: 1px solid var(--zg-edge);
+  border-radius: inherit;
+  background: linear-gradient(157deg,var(--zg-flash),transparent 39%,transparent 73%,var(--zg-flash));
+}
+#mobile.mobile.lens-dragging .dock-lens { transition: none; }
+#mobile.mobile.lens-dragging button { cursor: grabbing; transform: none !important; }
+@supports (backdrop-filter:url("#prismRefraction")) {
+  :root[data-glass-quality="ultra"] #mobile.mobile .dock-lens::before {
+    backdrop-filter: url("#prismRefraction") saturate(130%);
+  }
+}
+:root[data-glass-quality="lite"] :is(.top,#mobile.mobile) {
+  background-color: var(--zg-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-glass-quality="lite"] #mobile.mobile .dock-lens::before { display: none; }
+.zg-quality { border: 0; margin: 0; padding: 0; min-width: 0; }
+.zg-quality legend { margin-bottom: .6rem; font-weight: 700; }
+.zg-quality small { display: block; margin-top: .65rem; }
+
+:root[data-glass-paused] *, :root[data-glass-paused] *::before, :root[data-glass-paused] *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion:reduce) {
+  #mobile.mobile .dock-lens { transform: translate3d(var(--lens-x,0px),var(--lens-y,0px),0); transition: none; }
+  :is(.btn,.pill,.tab,.tile):active { transform: none; }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  #main :is(.glass,.glass.tile,.glass.hero), .top,#mobile.mobile,body.light #mobile.mobile,#svPanel,dialog.clean-dialog,#zvConsent {
+    background: var(--opaque); border-color: var(--zg-focus); box-shadow: none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  #mobile.mobile .dock-lens { background:var(--opaque);border:2px solid var(--zg-focus);box-shadow:none; }
+  #mobile.mobile .dock-lens::before,#mobile.mobile::before { display:none !important; }
+  #mobile.mobile button svg { opacity:1;filter:none !important; }
+}
+@media (forced-colors:active) {
+  #mobile.mobile .dock-lens { background:Canvas;border:2px solid Highlight;box-shadow:none; }
+  #mobile.mobile button svg { color:ButtonText;filter:none !important; }
+  #mobile.mobile button:is(.active,.lens-preview) svg { color:Highlight; }
+}
+
+.top :is(.header-theme,.header-settings,#globalMentor), #starVoice :is(#svOpen,#svMic,#svRead), .star-placeholder #svOpen { border-radius: 999px; }
+#mobile.mobile button { transform: none !important; }

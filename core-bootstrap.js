@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.52 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.53 */
 'use strict';
 
 const zvCore=(()=>{
- const release='3.0.0-education.rc1.5.52';
+ const release='3.0.0-education.rc1.5.53';
  const consentVersion='2026-12-06.3';
  const consentKey='zvezda-consent:'+location.pathname.replace(/index\.html$/,'');
  const emptyConsent=()=>({version:consentVersion,accepted:false,voice:false,auto:false});
@@ -73,7 +73,7 @@ ce('zcTerms').textContent+='\n\n## RC14 · Aurora Voice (проект)\nГоло
   classGrid.firstElementChild.focus();
  }
  function begin(){
-  if(document.querySelector('meta[name="zvezda-release"]')?.content!==release){zvBootError();return;}
+  if(typeof zveGlass==='undefined'||zveGlass.release!==release||document.querySelector('meta[name="zvezda-release"]')?.content!==release){zvBootError();return;}
   if(readConsent().accepted){chooseGrade();return;}
   bootStatus('Ознакомься с правилами платформы');
   const d=consentDialog(),accept=d.querySelector('#zcAccept'),save=d.querySelector('#zcSave');
