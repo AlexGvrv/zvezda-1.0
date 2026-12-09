@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.63 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.64 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.63';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.64';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
