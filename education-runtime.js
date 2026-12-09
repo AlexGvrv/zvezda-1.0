@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.53 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.53'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.54 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.54'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -785,10 +785,6 @@ const mentorGlobalRender=render;render=function(){mentorGlobalRender();mentorHea
 const mentorGlobalAction=newAction;newAction=function(a,id){if(a==='mentorGlobal'){mentorGlobalOpen();return true}if(a==='mentorGlobalBack'||a==='mentorReturn'&&mentorOrigin){mentorCloseGlobal();return true}if(a==='guide'&&page!=='guide'){mentorGlobalOpen();return true}if(a==='mentorLesson'&&page==='lesson'){mentorGlobalOpen();return true}return mentorGlobalAction(a,id)};
 const mentorGlobalTick=ecTick;ecTick=function(){mentorGlobalTick();mentorHeaderSync()};
 
-// Light follows a real pointer over a control; not a moving navigation overlay.
-let prismTarget=null,prismFrame=0,prismPoint=null;
-function prismLight(e){if(document.hidden||zveGlass.quality()==='lite'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=e.target.closest?.('.btn,.pill,.tab,.mobile button,.tile,.classgrid button');if(!t||t.disabled)return;prismPoint={t,x:e.clientX,y:e.clientY};if(prismFrame)return;prismFrame=requestAnimationFrame(()=>{prismFrame=0;let {t,x,y}=prismPoint;if(!t.isConnected)return;if(prismTarget&&prismTarget!==t){prismTarget.style.removeProperty('--lx');prismTarget.style.removeProperty('--ly')}let r=t.getBoundingClientRect();if(r.width&&r.height){t.style.setProperty('--lx',Math.round(100*(x-r.left)/r.width)+'%');t.style.setProperty('--ly',Math.round(100*(y-r.top)/r.height)+'%');prismTarget=t}})}
-document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)prismLight(e)},{passive:true});document.addEventListener('pointerdown',prismLight,{passive:true});
 const prismNav=nav;nav=function(){prismNav();document.body.dataset.prismSection=gradeParent();document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f0e9ff':'#281643'};
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
@@ -889,8 +885,6 @@ prismDock.addEventListener('lostpointercapture',event=>{if(event.target===prismD
 window.addEventListener('pointerup',event=>dockEnd(event,false));
 window.addEventListener('blur',dockCancel);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dockCancel();});
-prismDock.addEventListener('pointerdown',()=>zveGlass.sample(),{passive:true});
-prismDock.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key))zveGlass.sample();});
 if(typeof ResizeObserver==='function')new ResizeObserver(dockSnap).observe(prismDock);
 window.addEventListener('resize',()=>{dockCancel();dockSnap();});
 const prismLensNav=nav;nav=function(){if(prismDrag)dockCancel();prismThemeApply();prismLensNav();prismDock.appendChild(prismLens);dockSnap();prismThemeApply()};
@@ -1337,7 +1331,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.53',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.54',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1354,7 +1348,7 @@ function auRefresh(){
 }
 function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
-function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.53</small><h2>Новая версия ЗВЕЗДЫ</h2><p>В настройках появился выбор качества Liquid Glass.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
+function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.54</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Liquid Glass работает в лёгком режиме Lite.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
 async function auTick(check=false){
  if(!stReg||auBusy)return;
  auBusy=true;
@@ -1558,17 +1552,6 @@ expandedTheory=function(rule){
 };
 
 
-const glassSettings=settings;
-settings=function(){
- const options=Object.entries(zveGlass.choices).map(([id,label])=>btn('glassQuality',label,'','data-id="'+id+'" aria-pressed="'+(zveGlass.mode===id)+'"')).join('');
- return glassSettings()+'<section class="glass zg-card"><fieldset class="zg-quality"><legend>Качество графики</legend><div class="row">'+options+'</div><small id="zvGlassCurrent" role="status">Сейчас · '+zveGlass.choices[zveGlass.quality()]+'</small></fieldset></section>';
-};
-const glassAction=newAction;
-newAction=function(action,id){
- if(action!=='glassQuality')return glassAction(action,id);
- if(zveGlass.set(id))document.querySelectorAll('[data-action="glassQuality"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===id)));
- return true;
-};
 educationInstallCenter();
 installVoiceLauncher();
 gradeScopeReady=true;
