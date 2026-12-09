@@ -1654,14 +1654,17 @@ function primaryBookTable({caption,headers,rows}){
  </table></div>`;
 }
 function academyBookBody(topic){
+ const examples=[topic,...(topic.moreExamples||[])];
+ const tables=(topic.tables||[]).map(primaryBookTable).join('');
  return `<div class="academy-book-body stack">
    ${topic.theory.map(text=>`<p>${academyBookMath(text)}</p>`).join('')}
    ${(topic.diagrams||[]).map(primaryBookDiagram).join('')}
-   ${(topic.tables||[]).map(primaryBookTable).join('')}
-   <section class="soft academy-book-example">
-     <h3>Разбор примера</h3><p class="problem">${academyBookMath(topic.problem)}</p>
-     <ol>${topic.steps.map(text=>`<li>${academyBookMath(text)}</li>`).join('')}</ol>
-   </section>
+   ${examples.map((example,index)=>`<section class="soft academy-book-example">
+     <h3>${index?'Ещё один пример':'Разбор примера'}</h3>
+     <p class="problem">${academyBookMath(example.problem)}</p>
+     <ol>${example.steps.map(text=>`<li>${academyBookMath(text)}</li>`).join('')}</ol>
+   </section>`).join('')}
+   ${(topic.tables||[]).length>3?`<details class="soft primary-book-tables"><summary>Таблицы умножения и деления</summary>${tables}</details>`:tables}
    ${topic.source==='marchenko'?`<small class="muted">Источник — И. С. Марченко, «Математика. 1–4 классы. В схемах и таблицах», 2011. Печатные страницы: ${esc(topic.pages)}.</small>`:''}
    ${topic.paragraph?`<small class="muted">Источник по теме — Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.</small>`:''}
  </div>`;

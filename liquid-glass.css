@@ -443,6 +443,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
+.primary-book-tables .primary-book-table { margin-block-start: 12px; }
 .primary-book-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .primary-book-table caption, .primary-book-figure figcaption {
   text-align: start;
