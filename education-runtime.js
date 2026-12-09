@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.64 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.64'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.65 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.65'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -867,7 +867,7 @@ const mentorGlobalRender=render;render=function(){mentorGlobalRender();mentorHea
 const mentorGlobalAction=newAction;newAction=function(a,id){if(a==='mentorGlobal'){mentorGlobalOpen();return true}if(a==='mentorGlobalBack'||a==='mentorReturn'&&mentorOrigin){mentorCloseGlobal();return true}if(a==='guide'&&page!=='guide'){mentorGlobalOpen();return true}if(a==='mentorLesson'&&page==='lesson'){mentorGlobalOpen();return true}return mentorGlobalAction(a,id)};
 const mentorGlobalTick=ecTick;ecTick=function(){mentorGlobalTick();mentorHeaderSync()};
 
-const prismNav=nav;nav=function(){prismNav();document.body.dataset.prismSection=gradeParent();document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f0e9ff':'#281643'};
+const prismNav=nav;nav=function(){prismNav();document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f0e9ff':'#281643'};
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
 const prismScheme=window.matchMedia('(prefers-color-scheme: dark)');
@@ -1418,7 +1418,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.64',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.65',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1443,9 +1443,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.64</small>
+   <small>✦ ЗВЕЗДА · RC1.5.65</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Темы в «Учёбе», варианты экзаменов и следующий шаг в «Прогрессе» стали заметнее.</p>
+   <p>Возвращена общая фиолетовая палитра.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
