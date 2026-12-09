@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.56 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.57 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -53,39 +53,79 @@ body[data-prism-section="examHub"] { --zg-section: var(--zg-exam); }
 body[data-prism-section="masterHub"] { --zg-section: var(--zg-game); }
 body[data-prism-section="progress"] { --zg-section: var(--zg-award); }
 
-#main :is(.glass,.glass.tile,.glass.hero), .zg-card, #svPackages .sv-pack {
-  background: linear-gradient(155deg,var(--zg-flash),transparent 40%),var(--zg-card);
-  border: var(--zg-line) solid var(--zg-edge);
-  border-block-start-color: var(--zg-rim);
-  border-radius: var(--zg-card-radius);
-  box-shadow: inset 0 1px 0 var(--zg-flash),var(--zg-depth);
+/* Matte reading surfaces and solid controls. The dock and class wheel use the glass palette above. */
+body {
+  --page-fill: #191625;
+  --panel-fill: #242032;
+  --control-fill: #332c45;
+  --hover-fill: #413654;
+  --selected-fill: #4a3965;
+  --action-fill: #cbb7ff;
+  --action-ink: #271744;
+  --icon-violet: #d3a6ff;
+  --icon-cyan: #62ddff;
+  --icon-mint: #68e4b7;
+  --icon-gold: #ffd078;
+  --icon-rose: #ff9cbd;
+  --icon-blue: #a4baff;
+  background: var(--page-fill);
+}
+body.light {
+  --page-fill: #f3f1f8;
+  --panel-fill: #fff;
+  --control-fill: #eee9f6;
+  --hover-fill: #e6def2;
+  --selected-fill: #e2d6f5;
+  --action-fill: #5939a6;
+  --action-ink: #fff;
+  --icon-violet: #7136c5;
+  --icon-cyan: #007695;
+  --icon-mint: #087c59;
+  --icon-gold: #925300;
+  --icon-rose: #b92b60;
+  --icon-blue: #4059c4;
+  background: var(--page-fill);
+}
+
+#main :is(.glass,.glass.tile,.glass.hero), body.light #main .glass.hero, .zg-card {
+  background: var(--panel-fill);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-#main .glass.hero {
-  background: radial-gradient(ellipse at 2% 0%,var(--zg-flash),transparent 53%),
-    radial-gradient(ellipse at 95% 100%,var(--zg-floor),transparent 55%),var(--zg-card);
+#main .glass.hero { padding-block: clamp(24px, 5vw, 40px); }
+#main .glass.hero::after { content: none; }
+#main .glass.academy-controls { border: 1px solid transparent; }
+#main .grade-hero .row { margin-top: 16px; }
+#main .grade-hero .row .primary { flex-grow: 0; }
+@media (max-width: 580px) {
+  #main .grade-hero .row .primary { flex-basis: 100%; }
 }
-#main :is(.section,.page-head) :is(h1,h2) { text-decoration-color: var(--zg-section,var(--zg-star)); }
-#main :is(.theory-card,.academy-book,.problem) { --zg-section: var(--zg-theory); }
-#main :is(.sessioncard,.difficulty-panel) { --zg-section: var(--zg-practice); }
-#main .glass.tile :is(.symbol,.tag), #main .hero :is(.eyebrow,.tag) { color: var(--zg-section,var(--zg-star)); }
+
+#main :is(.soft,.formula,.notice,.reference-box,.ai-answer,.status-pill,.tag,.progress-group,.progress-mastery-meter),
+#svPackages .sv-pack, #zvConsent details, #starVoice #svPanel :is(.sv-math-card,.sv-orb) {
+  border: 0;
+  box-shadow: none;
+}
+#main :is(.soft,.formula,.reference-box,.ai-answer,.status-pill,.progress-group), #svPackages .sv-pack,
+#zvConsent details, #starVoice #svPanel .sv-math-card {
+  background: var(--control-fill);
+}
+#main .progress-mastery-meter { background: var(--control-fill); }
 
 .zg-panel, .top, #svPanel, #svPackages, dialog.clean-dialog, #zvConsent {
-  border-color: var(--zg-edge);
-  background: linear-gradient(166deg,var(--zg-flash),transparent 46%),var(--zg-modal);
-  box-shadow: inset 0 1px 0 var(--zg-rim),var(--zg-depth);
-}
-.top { background-color: var(--zg-card); border-block-end-color: var(--zg-edge); }
-.top, #mobile.mobile {
+  border: 0;
+  background: var(--panel-fill);
+  box-shadow: var(--zg-depth);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-#svPanel, dialog.clean-dialog, #zvConsent {
-  border-radius: var(--zg-card-radius);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+#starVoice #svPanel { background: var(--panel-fill) !important; }
+.top { background: var(--page-fill); box-shadow: none; }
+.top .brand .logo { filter: none; }
+#svPanel, dialog.clean-dialog, #zvConsent { border-radius: 20px; }
 dialog::backdrop { background: #100a29a8; }
 
 :where(body,body.light) :is(.zg-button,.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-node),
@@ -93,27 +133,32 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #main :is(.btn,.tab,.classgrid button),
 #starVoice :is(#svOpen,#svMic,#svRead),
 .top :is(.header-theme,.header-settings,#globalMentor), .star-placeholder #svOpen {
-  background: radial-gradient(ellipse at 33% 0%,var(--zg-flash),transparent 68%),var(--zg-control);
-  border: var(--zg-line) solid var(--zg-edge);
-  border-block-start-color: var(--zg-rim);
+  background: var(--control-fill);
+  border: 1px solid transparent;
   border-radius: var(--zg-control-radius);
-  box-shadow: inset 0 1px 0 var(--zg-flash),inset 0 -3px 6px var(--zg-inset);
-  transition: transform var(--zg-touch) var(--zg-ease),border-color var(--zg-touch);
+  box-shadow: none;
+  transition: background-color var(--zg-touch),transform var(--zg-touch) var(--zg-ease);
 }
-#main .btn.primary, body.light #main .btn.primary, .btn.primary {
-  background: linear-gradient(145deg,var(--primary-a),var(--primary-b));
-  color: var(--primary-ink);
-  border-color: var(--zg-rim);
-  box-shadow: inset 0 1px 0 var(--zg-rim),0 4px 12px var(--zg-shadow);
+#main .academy-wheel .btn { transition: transform var(--zg-touch) var(--zg-ease),border-color var(--zg-touch); }
+#main .btn.primary, body.light #main .btn.primary, .btn.primary, body.light .primary {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  border-color: transparent;
+  box-shadow: none;
 }
-#main :is(.btn,.tab,.classgrid button)[aria-pressed="true"]:where(:not(.academy-wheel button)), #main .tab.active {
-  border-color: var(--zg-focus);
-  box-shadow: inset 0 0 0 1px var(--zg-focus);
+#main :is(.btn,.tab,.classgrid button)[aria-pressed="true"]:where(:not(.primary,.academy-wheel button)),
+#main :is(.tab.active,.classgrid .active,.numgrid button.active) {
+  background: var(--selected-fill);
+  border-color: transparent;
+  box-shadow: none;
   font-weight: 750;
 }
 #main .btn:disabled, #starVoice button:disabled { opacity: .63; box-shadow: none; }
 @media (hover:hover) {
-  #main :is(.btn,.tile,.tab):hover:not(:disabled):where(:not(.academy-wheel button)) { border-color: var(--zg-focus); }
+  #main :is(.btn,.tile,.tab):hover:not(:disabled):where(:not(.academy-wheel button,.primary)) {
+    background: var(--hover-fill);
+    box-shadow: none;
+  }
 }
 :is(.btn,.pill,.tab,.tile,.zg-button):active:not(:disabled) { transform: scale(.978); }
 :is(#main,#starVoice,.top,#mobile,.boot-wake,dialog) :is(button,input,textarea,select,summary,a):focus-visible {
@@ -122,23 +167,40 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 }
 
 :is(.zg-input,.answer,.notearea,.mentor-shell textarea,.ec-panel textarea,#svPanel #svInput,dialog select) {
-  background: var(--zg-inset);
-  border: var(--zg-line) solid var(--zg-edge);
+  background: var(--control-fill);
+  border: 1px solid transparent;
   border-radius: var(--zg-control-radius);
   color: var(--text);
-  box-shadow: inset 0 1px 4px var(--zg-inset);
+  box-shadow: none;
 }
 :is(.zg-input,.answer,.notearea,#svPanel #svInput)::placeholder { color: var(--muted); }
 :is(.zg-progress,progress,.bar,.progress-mastery-meter) { accent-color: var(--zg-practice); border-radius: 999px; }
-.bar { background-color: var(--zg-inset); }
+.bar { background-color: var(--control-fill); }
 .bar > i { background-image: linear-gradient(90deg,var(--zg-math),var(--zg-practice)); }
 :is(.zg-tooltip,.clean-info) {
-  background: linear-gradient(160deg,var(--zg-flash),transparent),var(--zg-control);
-  border-color: var(--zg-edge);
+  background: var(--control-fill);
+  border-color: transparent;
+  box-shadow: none;
   color: var(--text);
 }
-:is(.zg-switch,.zv-switch) { border-color: var(--zg-edge); box-shadow: inset 0 1px 3px var(--zg-inset); }
+:is(.zg-switch,.zv-switch) { border-color: transparent; box-shadow: none; }
 .zv-auto-row input:checked + .zv-switch { border-color: var(--zg-practice); }
+
+#main .tile { --tile-icon: var(--icon-violet); }
+#main .tile:nth-child(6n+2) { --tile-icon: var(--icon-cyan); }
+#main .tile:nth-child(6n+3) { --tile-icon: var(--icon-mint); }
+#main .tile:nth-child(6n+4) { --tile-icon: var(--icon-gold); }
+#main .tile:nth-child(6n+5) { --tile-icon: var(--icon-rose); }
+#main .tile:nth-child(6n+6) { --tile-icon: var(--icon-blue); }
+#main .glass.tile .symbol {
+  background: var(--control-fill);
+  background: color-mix(in srgb,var(--tile-icon) 15%,var(--panel-fill));
+  color: var(--tile-icon);
+  font-weight: 750;
+  border: 0;
+  box-shadow: none;
+}
+#main .glass.tile .tag { color: var(--muted); }
 
 #mobile.mobile, body.light #mobile.mobile {
   isolation: isolate;
@@ -212,7 +274,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   :is(.btn,.pill,.tab,.tile):active { transform: none; }
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
-  #main :is(.glass,.glass.tile,.glass.hero), .top,#mobile.mobile,body.light #mobile.mobile,#svPanel,dialog.clean-dialog,#zvConsent {
+  #mobile.mobile,body.light #mobile.mobile {
     background: var(--opaque); border-color: var(--zg-focus); box-shadow: none;
     -webkit-backdrop-filter:none; backdrop-filter:none;
   }
@@ -221,6 +283,10 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   #mobile.mobile button svg { opacity:1;filter:none !important; }
 }
 @media (forced-colors:active) {
+  #main :is(.btn,.tab,.classgrid button,.glass.tile,.answer), #starVoice :is(.sv-launch,#svMic,#svRead) {
+    border: 1px solid ButtonText;
+  }
+  #main .academy-wheel .btn { border-color: transparent; }
   #mobile.mobile .dock-lens { background:Canvas;border:2px solid Highlight;box-shadow:none; }
   #mobile.mobile button svg { color:ButtonText;filter:none !important; }
   #mobile.mobile button:is(.active,.lens-preview) svg { color:Highlight; }

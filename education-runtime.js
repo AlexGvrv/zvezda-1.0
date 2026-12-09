@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.56 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.56'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.57 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.57'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -707,7 +707,39 @@ function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy
 nav=function(){let selected=gradeParent();for(let id of ['nav','mobile']){$('#'+id).innerHTML=gradeNav.map(([p,svg,n])=>`<button type="button" data-action="${p==='exams'?'examHub':p}" class="${selected===p?'active':''}" ${id==='mobile'?`aria-label="${esc(n)}"`:''} ${selected===p?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>${id==='nav'?`<span class="nav-label">${n}</span>`:''}</button>`).join('')};document.body.classList.toggle('light',state.theme==='light');document.body.classList.toggle('focus-mode',state.focus&&['lesson','session','exams'].includes(page));document.body.classList.toggle('grade-onboarding',!profileGrade());let chip=$('#gradeChip');if(chip){chip.textContent=profileGrade()?`${profileGrade()} класс`:'Класс';chip.setAttribute('aria-label','Изменить школьный класс')}syncMobileHeight()};
 function gradeProfile(){let g=profileGrade();return head(g?'Твой школьный класс':'Привет! В каком ты классе?',g?'Выбери новый класс. Все сохранённые результаты останутся.':'Выбери класс — покажем нужные темы и экзамены. Регистрация не требуется.')+`<div class="glass stack"><div class="classgrid profile-grid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('gradeSet',`${n} класс`,n===g?'primary':'',`data-id="${n}"`)).join('')}</div><p class="muted">Предыдущие классы останутся доступными для повторения. В 11 классе открываются все экзаменационные направления.</p><p class="muted">Не нужно указывать имя или школу. Прогресс хранится на этом устройстве. ${btn('settings','О проекте и данных')}</p>${g?btn('home','Отмена'):btn('settings','У меня уже есть резервная копия')}</div>`}
 function gradeTile(a,title,desc,icon='✦',id=''){return `<button class="glass tile" data-action="${a}" ${id?`data-id="${id}"`:''}><span class="symbol" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${desc}</small><span>Открыть →</span></button>`}
-function gradeHome(){let g=profileGrade(),last=state.last&&lookup(state.last.id),ex=state.exam&&!state.exam.done,ss=state.session&&!state.session.done,scope=RULES.filter(r=>allowedRule(r.id)),mastered=scope.filter(r=>stat(r.id).mastered).length;return `<div class="hero glass grade-hero"><div class="eyebrow">Твой класс · ${g}</div><h1>Что изучим сегодня?</h1><p class="muted">Начни с тем своего класса или повтори пройденное. Каждый шаг приближает тебя к новой звезде.</p><div class="row">${btn('gradeCurrent','Учиться в '+g+' классе →','primary')}${btn('gradeProfile','Изменить класс')}</div></div><div class="glass stack grade-next"><div class="row between"><h2>Твой следующий шаг</h2><span class="tag">${todayCount()} / ${state.dailyGoal} сегодня</span></div>${bar(Math.min(100,todayCount()/state.dailyGoal*100))}<div class="row">${ex?btn('exams','Продолжить начатый вариант','primary'):ss?btn('resumeSession','Продолжить тренировку','primary'):last&&allowedRule(last.id)&&!state.last.completed?btn('resume','Продолжить: '+esc(last.name),'primary'):btn('startSession','Начать маршрут дня','primary','data-id="daily"')}${btn('route','Настроить маршрут')}</div></div><div class="glass stack"><div class="row between"><strong>Мой прогресс</strong><small>${mastered} из ${scope.length} тем</small></div>${bar(scope.length?100*mastered/scope.length:0)}${allowedExams().length?`<div class="row between"><small>Подготовка · ${g===11?'все экзамены':esc(track(allowedExams()[0])[1])}</small>${btn('examHub','К вариантам')}</div>`:''}<small>Теория, экзамены, мастерская и прогресс всегда доступны в нижнем меню.</small></div>`}
+function gradeHome(){
+ const grade=profileGrade();
+ const last=state.last&&lookup(state.last.id);
+ const scope=RULES.filter(rule=>allowedRule(rule.id));
+ const mastered=scope.filter(rule=>stat(rule.id).mastered).length;
+ const exams=allowedExams();
+ let resume='';
+ if(state.exam&&!state.exam.done)resume=btn('exams','Продолжить вариант','primary');
+ else if(state.session&&!state.session.done)resume=btn('resumeSession','Продолжить тренировку','primary');
+ else if(last&&allowedRule(last.id)&&!state.last.completed)resume=btn('resume','Продолжить: '+esc(last.name),'primary');
+ return `<div class="hero glass grade-hero">
+   <div class="eyebrow">${grade} класс</div>
+   <h1>Что изучим сегодня?</h1>
+   <div class="row">
+     ${resume}
+     ${btn('gradeCurrent',resume?'Темы моего класса':'Начать учёбу',resume?'':'primary')}
+     ${btn('gradeProfile','Изменить класс')}
+   </div>
+ </div>
+ <div class="glass stack grade-next">
+   <div class="row between"><h2>Маршрут дня</h2><span class="tag">${todayCount()} / ${state.dailyGoal}</span></div>
+   ${bar(Math.min(100,todayCount()/state.dailyGoal*100))}
+   <div class="row">
+     ${resume?'':btn('startSession','Начать маршрут дня','','data-id="daily"')}
+     ${btn('route','Настроить маршрут')}
+   </div>
+ </div>
+ <div class="glass stack">
+   <div class="row between"><strong>Мой прогресс</strong><small>${mastered} из ${scope.length} тем</small></div>
+   ${bar(scope.length?100*mastered/scope.length:0)}
+   ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам')}</div>`:''}
+ </div>`;
+}
 home=gradeHome;
 let academyQuery='';
 function gradeAcademy(){
@@ -1333,7 +1365,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.56',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.57',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1350,7 +1382,7 @@ function auRefresh(){
 }
 function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
-function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.56</small><h2>Новая версия ЗВЕЗДЫ</h2><p>В колесе классов убран лишний контур.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
+function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.57</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Упрощено оформление светлой и тёмной тем.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
 async function auTick(check=false){
  if(!stReg||auBusy)return;
  auBusy=true;
