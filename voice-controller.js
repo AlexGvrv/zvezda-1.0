@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.58 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.59 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.58')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.59')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -27,9 +27,28 @@ chatClose.id='svClose';
 chatClose.type='button';
 chatClose.className='btn';
 chatClose.setAttribute('aria-label','Закрыть Звёздочку');
-chatClose.textContent='×';
+chatClose.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 chatClose.addEventListener('click',()=>close(true));
 topBar.append(chatClose);
+function retainStarInputFocus(event){
+ if(document.activeElement===input)event.preventDefault();
+}
+chatClose.addEventListener('mousedown',retainStarInputFocus);
+backdrop.addEventListener('mousedown',retainStarInputFocus);
+let starPageScroll=null;
+function lockStarPage(){
+ const root=document.documentElement;
+ starPageScroll={x:window.scrollX,y:window.scrollY,page};
+ root.classList.toggle('star-chat-gutter',window.innerWidth>root.clientWidth);
+ root.classList.add('star-chat-open');
+}
+function releaseStarPage(){
+ document.documentElement.classList.remove('star-chat-open','star-chat-gutter');
+ if(starPageScroll?.page===page&&(window.scrollX!==starPageScroll.x||window.scrollY!==starPageScroll.y)){
+  window.scrollTo({left:starPageScroll.x,top:starPageScroll.y,behavior:'instant'});
+ }
+ starPageScroll=null;
+}
 const commandDock=document.createElement('div');commandDock.className='sv-command-dock';panel.insertBefore(commandDock,el('svForm'));
 function placeStarChoices(){const short=choices.children.length>0&&[...choices.children].every(b=>b.classList.contains('sv-short'));choices.classList.toggle('sv-command-grid',short);const target=short?commandDock:chatBody;if(choices.parentNode!==target)target.append(choices);commandDock.hidden=!short;}
 function starChatLayout(){
@@ -84,7 +103,7 @@ function animateStarChat(entering,complete){
  const duration=entering?280:190;
  const timing={duration,easing:entering?'cubic-bezier(.18,.75,.3,1)':'cubic-bezier(.4,0,.7,.25)',fill:'both'};
  const animations=[
-  panel.animate([from,entering?expandedChat:collapsedChat],timing),
+  panel.animate([from,entering?expandedChat:{transform:from.transform,opacity:0}],timing),
   backdrop.animate([{opacity:backdropOpacity},{opacity:entering?1:0}],timing)
  ];
  starAnimations=animations;
@@ -187,23 +206,28 @@ function show(text,auto=true){last=guardOutputText(text)?starGrammar(cleanFemale
  const task=speak(last,ctx), turn=voiceTurn;void task.finally(()=>{if(turn===voiceTurn&&talk)resumeTalk()})}else if(talk){endTalk();stopAudio();}}
 function resetContext(){lessonHelp=null;starDialog=null;selected='';candidates=[];gradePending=0;step=0;choices.replaceChildren();}
 function close(keepModel=false,instant=false){
+ const immediate=instant||document.hidden||panel.hidden;
+ if(!immediate&&panel.classList.contains('sv-closing'))return;
  const restoreFocus=panel.contains(document.activeElement);
  endTalk();stopAudio();opened=false;pausePack();auroraCancelLoad();auroraManual=false;
  if(keepModel!==true)freeModel();
  closeAudioContext();
- input.blur();
- panel.inert=true;
  const finish=()=>{
   panel.hidden=true;
   backdrop.hidden=true;
+  input.blur();
+  panel.inert=true;
+  panel.classList.remove('sv-closing');
   launcher.setAttribute('aria-expanded','false');
   input.value='';answer.textContent='';last='';packUI();resetContext();
-  if(restoreFocus&&!instant&&!launcher.hidden)launcher.focus({preventScroll:true});
+  if(restoreFocus&&!instant&&!document.hidden&&!launcher.hidden)launcher.focus({preventScroll:true});
+  releaseStarPage();
  };
- if(instant||document.hidden||panel.hidden){
+ if(immediate){
   stopStarMotion();
   finish();
  } else {
+  panel.classList.add('sv-closing');
   animateStarChat(false,finish);
  }
 }
@@ -213,6 +237,7 @@ function open(){
  const anchor=launcher.getBoundingClientRect();
  watchMicPermission();
  opened=true;
+ lockStarPage();
  panel.inert=false;
  panel.hidden=false;
  backdrop.hidden=false;
