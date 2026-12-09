@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.55 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.56 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -106,14 +106,14 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   border-color: var(--zg-rim);
   box-shadow: inset 0 1px 0 var(--zg-rim),0 4px 12px var(--zg-shadow);
 }
-#main :is(.btn,.tab,.classgrid button)[aria-pressed="true"], #main .tab.active {
+#main :is(.btn,.tab,.classgrid button)[aria-pressed="true"]:where(:not(.academy-wheel button)), #main .tab.active {
   border-color: var(--zg-focus);
   box-shadow: inset 0 0 0 1px var(--zg-focus);
   font-weight: 750;
 }
 #main .btn:disabled, #starVoice button:disabled { opacity: .63; box-shadow: none; }
 @media (hover:hover) {
-  #main :is(.btn,.tile,.tab):hover:not(:disabled) { border-color: var(--zg-focus); }
+  #main :is(.btn,.tile,.tab):hover:not(:disabled):where(:not(.academy-wheel button)) { border-color: var(--zg-focus); }
 }
 :is(.btn,.pill,.tab,.tile,.zg-button):active:not(:disabled) { transform: scale(.978); }
 :is(#main,#starVoice,.top,#mobile,.boot-wake,dialog) :is(button,input,textarea,select,summary,a):focus-visible {
