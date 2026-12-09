@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.59 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.60 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -55,6 +55,8 @@ body[data-prism-section="progress"] { --zg-section: var(--zg-award); }
 
 /* Matte reading surfaces and solid controls. The dock and class wheel use the glass palette above. */
 body {
+  --zg-section: var(--zg-star);
+  --section-action-tint: 25%;
   --page-fill: #191625;
   --panel-fill: #242032;
   --control-fill: #332c45;
@@ -71,6 +73,7 @@ body {
   background: var(--page-fill);
 }
 body.light {
+  --section-action-tint: 19%;
   --page-fill: #f3f1f8;
   --panel-fill: #fff;
   --control-fill: #eee9f6;
@@ -86,6 +89,17 @@ body.light {
   --icon-blue: #4059c4;
   background: var(--page-fill);
 }
+
+@supports (color: color-mix(in srgb, white, black)) {
+  #main {
+    --action-fill: color-mix(in srgb,var(--zg-section) var(--section-action-tint),var(--panel-fill));
+    --action-ink: var(--zg-section);
+    --selected-fill: color-mix(in srgb,var(--zg-section) 13%,var(--panel-fill));
+    --hover-fill: color-mix(in srgb,var(--zg-section) 9%,var(--control-fill));
+    --zg-focus: var(--zg-section);
+  }
+}
+#main :is(.eyebrow,.tile > span:last-child:not(.symbol)) { color: var(--zg-section); }
 
 #main :is(.glass,.glass.tile,.glass.hero), body.light #main .glass.hero, .zg-card {
   background: var(--panel-fill);
@@ -177,6 +191,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #main :is(.btn,.tab,.classgrid button)[aria-pressed="true"]:where(:not(.primary,.academy-wheel button)),
 #main :is(.tab.active,.classgrid .active,.numgrid button.active) {
   background: var(--selected-fill);
+  color: var(--zg-section);
   border-color: transparent;
   box-shadow: none;
   font-weight: 750;
@@ -205,6 +220,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 :is(.zg-progress,progress,.bar,.progress-mastery-meter) { accent-color: var(--zg-practice); border-radius: 999px; }
 .bar { background-color: var(--control-fill); }
 .bar > i { background-image: linear-gradient(90deg,var(--zg-math),var(--zg-practice)); }
+#main .bar > i { background: var(--zg-section); }
 :is(.zg-tooltip,.clean-info) {
   background: var(--control-fill);
   border-color: transparent;
