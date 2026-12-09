@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.58 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.58'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.59 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.59'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1365,7 +1365,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.58',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.59',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1382,7 +1382,7 @@ function auRefresh(){
 }
 function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
-function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.58</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Обновлено окно Звёздочки.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
+function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.59</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Исправлено закрытие окна Звёздочки.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
 async function auTick(check=false){
  if(!stReg||auBusy)return;
  auBusy=true;
