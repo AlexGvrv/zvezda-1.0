@@ -1,9 +1,7 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.53 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.54 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
-  --zg-chrome: #21173fbc;
-  --zg-dock: #24174393;
   --zg-modal: #2a2049f5;
   --zg-control: #a48dde22;
   --zg-inset: #100b2a46;
@@ -26,18 +24,13 @@
   --zg-dock-radius: 27px;
   --zg-lens-radius: 20px;
   --zg-depth: 0 9px 24px var(--zg-shadow);
-  --zg-blur: 14px;
-  --zg-chrome-blur: 8px;
-  --zg-glow: 5px;
   --zg-ease: cubic-bezier(.22,.74,.24,1);
   --zg-spring: cubic-bezier(.2,.82,.22,1.05);
-  --zg-touch: 145ms;
-  --zg-travel: 310ms;
+  --zg-touch: 80ms;
+  --zg-travel: 130ms;
 }
 body.light {
   --zg-card: #faf6fdf4;
-  --zg-chrome: #f6f0ffce;
-  --zg-dock: #fdf7ff9f;
   --zg-modal: #fcf8fff8;
   --zg-control: #fdfaffac;
   --zg-inset: #563a8b12;
@@ -55,8 +48,6 @@ body.light {
   --zg-star: #6441a1;
   --zg-focus: #552991;
 }
-:root[data-glass-quality="ultra"] { --zg-blur: 22px; --zg-chrome-blur: 12px; --zg-glow: 8px; }
-:root[data-glass-quality="lite"] { --zg-blur: 0px; --zg-chrome-blur: 0px; --zg-glow: 0px; --zg-touch: 80ms; --zg-travel: 130ms; }
 body[data-prism-section="academy"] { --zg-section: var(--zg-math); }
 body[data-prism-section="examHub"] { --zg-section: var(--zg-exam); }
 body[data-prism-section="masterHub"] { --zg-section: var(--zg-game); }
@@ -85,10 +76,10 @@ body[data-prism-section="progress"] { --zg-section: var(--zg-award); }
   background: linear-gradient(166deg,var(--zg-flash),transparent 46%),var(--zg-modal);
   box-shadow: inset 0 1px 0 var(--zg-rim),var(--zg-depth);
 }
-.top { background-color: var(--zg-chrome); border-block-end-color: var(--zg-edge); }
+.top { background-color: var(--zg-card); border-block-end-color: var(--zg-edge); }
 .top, #mobile.mobile {
-  -webkit-backdrop-filter: blur(var(--zg-chrome-blur)) saturate(135%);
-  backdrop-filter: blur(var(--zg-chrome-blur)) saturate(135%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 #svPanel, dialog.clean-dialog, #zvConsent {
   border-radius: var(--zg-card-radius);
@@ -102,7 +93,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #main :is(.btn,.tab,.classgrid button),
 #starVoice :is(#svOpen,#svMic,#svRead),
 .top :is(.header-theme,.header-settings,#globalMentor), .star-placeholder #svOpen {
-  background: radial-gradient(ellipse at var(--lx,33%) var(--ly,0%),var(--zg-flash),transparent 68%),var(--zg-control);
+  background: radial-gradient(ellipse at 33% 0%,var(--zg-flash),transparent 68%),var(--zg-control);
   border: var(--zg-line) solid var(--zg-edge);
   border-block-start-color: var(--zg-rim);
   border-radius: var(--zg-control-radius);
@@ -154,10 +145,10 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   border: var(--zg-line) solid var(--zg-edge);
   border-block-start-color: var(--zg-rim);
   border-radius: var(--zg-dock-radius);
-  background: linear-gradient(174deg,var(--zg-flash),transparent 35%,transparent 69%,var(--zg-floor)),var(--zg-dock);
+  background: linear-gradient(174deg,var(--zg-flash),transparent 35%,transparent 69%,var(--zg-floor)),var(--zg-card);
   box-shadow: inset 0 1px 1px var(--zg-rim),inset 0 -4px 8px var(--zg-floor),0 9px 26px var(--zg-shadow);
-  -webkit-backdrop-filter: blur(var(--zg-blur)) saturate(150%);
-  backdrop-filter: blur(var(--zg-blur)) saturate(150%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   user-select: none;
   touch-action: pan-y;
 }
@@ -191,12 +182,10 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   width: 25px; height: 25px;
   color: var(--nav-color,var(--zg-star));
   opacity: .79;
-  filter: drop-shadow(0 0 calc(var(--zg-glow) / 2) currentColor);
   transition: color var(--zg-touch),opacity var(--zg-touch);
 }
 #mobile.mobile button:is(.active,.lens-preview) svg {
   opacity: 1; stroke-width: 2.2;
-  filter: drop-shadow(0 0 var(--zg-glow) currentColor);
 }
 #mobile.mobile.lens-dragging button.active:not(.lens-preview) svg { opacity: .66; stroke-width: 1.7; }
 #mobile.mobile .dock-lens, .zg-lens {
@@ -214,29 +203,8 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   transition: transform var(--zg-travel) var(--zg-spring),opacity var(--zg-touch);
 }
 #mobile.mobile .dock-lens.ready { opacity: 1; }
-#mobile.mobile .dock-lens::before {
-  content: '';
-  position: absolute; inset: 2px;
-  border: 1px solid var(--zg-edge);
-  border-radius: inherit;
-  background: linear-gradient(157deg,var(--zg-flash),transparent 39%,transparent 73%,var(--zg-flash));
-}
 #mobile.mobile.lens-dragging .dock-lens { transition: none; }
-#mobile.mobile.lens-dragging button { cursor: grabbing; transform: none !important; }
-@supports (backdrop-filter:url("#prismRefraction")) {
-  :root[data-glass-quality="ultra"] #mobile.mobile .dock-lens::before {
-    backdrop-filter: url("#prismRefraction") saturate(130%);
-  }
-}
-:root[data-glass-quality="lite"] :is(.top,#mobile.mobile) {
-  background-color: var(--zg-card);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-glass-quality="lite"] #mobile.mobile .dock-lens::before { display: none; }
-.zg-quality { border: 0; margin: 0; padding: 0; min-width: 0; }
-.zg-quality legend { margin-bottom: .6rem; font-weight: 700; }
-.zg-quality small { display: block; margin-top: .65rem; }
+#mobile.mobile.lens-dragging button { cursor: grabbing; }
 
 :root[data-glass-paused] *, :root[data-glass-paused] *::before, :root[data-glass-paused] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion:reduce) {
@@ -249,7 +217,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
     -webkit-backdrop-filter:none; backdrop-filter:none;
   }
   #mobile.mobile .dock-lens { background:var(--opaque);border:2px solid var(--zg-focus);box-shadow:none; }
-  #mobile.mobile .dock-lens::before,#mobile.mobile::before { display:none !important; }
+  #mobile.mobile::before { display:none !important; }
   #mobile.mobile button svg { opacity:1;filter:none !important; }
 }
 @media (forced-colors:active) {
