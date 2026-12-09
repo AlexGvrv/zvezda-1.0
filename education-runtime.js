@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.52 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.52'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.53 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.53'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -787,7 +787,7 @@ const mentorGlobalTick=ecTick;ecTick=function(){mentorGlobalTick();mentorHeaderS
 
 // Light follows a real pointer over a control; not a moving navigation overlay.
 let prismTarget=null,prismFrame=0,prismPoint=null;
-function prismLight(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=e.target.closest?.('.btn,.pill,.tab,.mobile button,.tile,.classgrid button');if(!t||t.disabled)return;prismPoint={t,x:e.clientX,y:e.clientY};if(prismFrame)return;prismFrame=requestAnimationFrame(()=>{prismFrame=0;let {t,x,y}=prismPoint;if(!t.isConnected)return;if(prismTarget&&prismTarget!==t){prismTarget.style.removeProperty('--lx');prismTarget.style.removeProperty('--ly')}let r=t.getBoundingClientRect();if(r.width&&r.height){t.style.setProperty('--lx',Math.round(100*(x-r.left)/r.width)+'%');t.style.setProperty('--ly',Math.round(100*(y-r.top)/r.height)+'%');prismTarget=t}})}
+function prismLight(e){if(document.hidden||zveGlass.quality()==='lite'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=e.target.closest?.('.btn,.pill,.tab,.mobile button,.tile,.classgrid button');if(!t||t.disabled)return;prismPoint={t,x:e.clientX,y:e.clientY};if(prismFrame)return;prismFrame=requestAnimationFrame(()=>{prismFrame=0;let {t,x,y}=prismPoint;if(!t.isConnected)return;if(prismTarget&&prismTarget!==t){prismTarget.style.removeProperty('--lx');prismTarget.style.removeProperty('--ly')}let r=t.getBoundingClientRect();if(r.width&&r.height){t.style.setProperty('--lx',Math.round(100*(x-r.left)/r.width)+'%');t.style.setProperty('--ly',Math.round(100*(y-r.top)/r.height)+'%');prismTarget=t}})}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)prismLight(e)},{passive:true});document.addEventListener('pointerdown',prismLight,{passive:true});
 const prismNav=nav;nav=function(){prismNav();document.body.dataset.prismSection=gradeParent();document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f0e9ff':'#281643'};
 
@@ -803,20 +803,96 @@ function prismSystemChanged(){if(state.themeMode==='system')prismThemeApply()}
 if(prismScheme.addEventListener)prismScheme.addEventListener('change',prismSystemChanged);else if(prismScheme.addListener)prismScheme.addListener(prismSystemChanged);
 const prismThemeAction=newAction;newAction=function(a,id){if(a==='themeCycle'||a==='theme'){prismThemeCycle();return true}if(a==='themeChoice'){prismThemeSet(id);return true}return prismThemeAction(a,id)};
 // One independent lens, reused across nav re-renders. Native buttons remain accessible.
-const prismDock=$('#mobile'),prismLens=document.createElement('div');prismLens.className='dock-lens';prismLens.setAttribute('aria-hidden','true');
-let prismDrag=null,prismSuppressUntil=0;
-const dockBtns=()=>Array.from(prismDock.querySelectorAll('button[data-action]'));
-function dockMetrics(b){const box=prismDock.getBoundingClientRect(),r=b.getBoundingClientRect();return{x:r.left-box.left-prismDock.clientLeft,y:r.top-box.top-prismDock.clientTop,w:r.width,h:r.height}}
-function dockPaint(b,x){if(!b||!prismDock.getClientRects().length)return;let m=dockMetrics(b);if(!m.w||!m.h)return;prismLens.style.setProperty('--lens-x',(x??m.x)+'px');prismLens.style.setProperty('--lens-y',m.y+'px');prismLens.style.setProperty('--lens-w',m.w+'px');prismLens.style.setProperty('--lens-h',m.h+'px');prismLens.style.setProperty('--lens-color',getComputedStyle(b).getPropertyValue('--nav-color').trim()||'var(--color-home)');prismLens.classList.add('ready')}
-function dockSnap(){if(prismDrag)return;dockPaint(prismDock.querySelector('button.active'))}
-function dockCancel(){if(!prismDrag)return;const id=prismDrag.id;prismDrag=null;prismDock.classList.remove('lens-dragging');dockBtns().forEach(b=>b.classList.remove('lens-preview'));if(prismDock.hasPointerCapture?.(id))try{prismDock.releasePointerCapture(id)}catch{}dockSnap()}
-prismDock.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||prismDrag)return;prismSuppressUntil=0;let b=e.target.closest('button.active');if(!b||!prismDock.contains(b))return;let m=dockMetrics(b);prismDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:m.x,button:b,target:b,moved:false};});
-prismDock.addEventListener('pointermove',e=>{const d=prismDrag;if(!d||d.id!==e.pointerId)return;let dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(!d.moved&&Math.abs(dx)<7){if(Math.abs(dy)>18)dockCancel();return}if(!d.moved){d.moved=true;prismDock.classList.add('lens-dragging');try{prismDock.setPointerCapture(e.pointerId)}catch{}}if(e.cancelable)e.preventDefault();const bs=dockBtns(),first=dockMetrics(bs[0]),last=dockMetrics(bs[bs.length-1]),w=dockMetrics(d.button).w,x=Math.max(first.x,Math.min(last.x+last.w-w,d.x+dx)),center=x+w/2;d.target=bs.reduce((best,b)=>{const m=dockMetrics(b),n=dockMetrics(best);return Math.abs(m.x+m.w/2-center)<Math.abs(n.x+n.w/2-center)?b:best},bs[0]);bs.forEach(b=>b.classList.toggle('lens-preview',b===d.target));prismLens.style.setProperty('--lens-light',Math.max(0,Math.min(100,(e.clientX-prismDock.getBoundingClientRect().left-x)/w*100))+'%');dockPaint(d.target,x)},{passive:false});
-function dockEnd(e,cancel){let d=prismDrag;if(!d||e.pointerId!==d.id)return;let target=d.target,moved=d.moved;if(moved){prismSuppressUntil=performance.now()+450;if(e.cancelable)e.preventDefault()}dockCancel();if(moved&&!cancel&&target?.isConnected&&target!==d.button){target.click();dockSnap()}}
-// Synthetic activation from drag is allowed (detail=0); suppress the following native click only.
-prismDock.addEventListener('click',e=>{if(e.detail>0&&performance.now()<prismSuppressUntil){e.preventDefault();e.stopImmediatePropagation();prismSuppressUntil=0}},true);
-prismDock.addEventListener('pointerup',e=>dockEnd(e,false));prismDock.addEventListener('pointercancel',e=>dockEnd(e,true));prismDock.addEventListener('lostpointercapture',e=>{if(e.target===prismDock&&prismDrag?.id===e.pointerId)dockEnd(e,true)});window.addEventListener('pointerup',e=>{if(prismDrag?.id===e.pointerId)dockEnd(e,false)});window.addEventListener('blur',dockCancel);
-if(typeof ResizeObserver==='function')new ResizeObserver(dockSnap).observe(prismDock);window.addEventListener('resize',dockSnap);
+const prismDock=$('#mobile'),prismLens=document.createElement('div');
+prismLens.className='dock-lens';prismLens.setAttribute('aria-hidden','true');
+let prismDrag=null,prismSuppressUntil=0,dockFrame=0;
+const dockBtns=()=>[...prismDock.querySelectorAll('button[data-action]')];
+function dockSlots(){
+ const box=prismDock.getBoundingClientRect();
+ return dockBtns().map(button=>{
+  const r=button.getBoundingClientRect();
+  return {button,x:r.left-box.left-prismDock.clientLeft,y:r.top-box.top-prismDock.clientTop,w:r.width,h:r.height,color:getComputedStyle(button).getPropertyValue('--nav-color').trim()};
+ });
+}
+function dockPaint(slot,x=slot?.x,stretch=1,height=1){
+ if(!slot?.w||!slot.h)return;
+ for(const [key,value] of Object.entries({x:x+'px',y:slot.y+'px',w:slot.w+'px',h:slot.h+'px',color:slot.color||'var(--zg-star)','scale-x':stretch,'scale-y':height})){
+  prismLens.style.setProperty('--lens-'+key,value);
+ }
+ prismLens.classList.add('ready');
+}
+function dockSnap(){if(!prismDrag)dockPaint(dockSlots().find(slot=>slot.button.classList.contains('active')));}
+function dockCancel(){
+ if(!prismDrag)return;
+ const {id,slots}=prismDrag;
+ prismDrag=null;cancelAnimationFrame(dockFrame);dockFrame=0;
+ prismDock.classList.remove('lens-dragging');
+ slots.forEach(({button})=>button.classList.remove('lens-preview'));
+ prismLens.style.removeProperty('--lens-light');
+ if(prismDock.hasPointerCapture?.(id))try{prismDock.releasePointerCapture(id);}catch{}
+ dockSnap();
+}
+prismDock.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary||event.button!==0||prismDrag)return;
+ prismSuppressUntil=0;
+ const button=event.target.closest('button.active');
+ if(!button||!prismDock.contains(button))return;
+ const slots=dockSlots(),slot=slots.find(item=>item.button===button);
+ if(!slot)return;
+ prismDrag={id:event.pointerId,startX:event.clientX,startY:event.clientY,dx:0,time:event.timeStamp,speed:0,slots,slot,target:slot,moved:false};
+ dockPaint(slot,slot.x,.98,.92);
+});
+function drawDockDrag(){
+ dockFrame=0;
+ const d=prismDrag;
+ if(!d)return;
+ const first=d.slots[0],last=d.slots[d.slots.length-1],w=d.slot.w;
+ const x=Math.max(first.x,Math.min(last.x+last.w-w,d.slot.x+d.dx)),center=x+w/2;
+ const target=d.slots.reduce((best,item)=>Math.abs(item.x+item.w/2-center)<Math.abs(best.x+best.w/2-center)?item:best,first);
+ if(target!==d.target||!d.painted){d.slots.forEach(item=>item.button.classList.toggle('lens-preview',item===target));d.target=target;d.painted=true;}
+ const room=Math.min(x-first.x,last.x+last.w-w-x);
+ const stretch=1+Math.max(0,Math.min(0.13,d.speed*.11,room*2/w));
+ prismLens.style.setProperty('--lens-light',d.dx<0?'25%':'75%');
+ dockPaint({...d.slot,color:target.color},x,stretch,1-(stretch-1)*.45);
+}
+prismDock.addEventListener('pointermove',event=>{
+ const d=prismDrag;
+ if(!d||event.pointerId!==d.id)return;
+ const dx=event.clientX-d.startX,dy=event.clientY-d.startY;
+ if(!d.moved&&Math.abs(dx)<7){if(Math.abs(dy)>18)dockCancel();return;}
+ if(!d.moved){
+  d.moved=true;prismDock.classList.add('lens-dragging');
+  try{prismDock.setPointerCapture(event.pointerId);}catch{}
+ }
+ if(event.cancelable)event.preventDefault();
+ d.speed=Math.abs(dx-d.dx)/Math.max(8,event.timeStamp-d.time);
+ d.dx=dx;d.time=event.timeStamp;
+ if(!dockFrame)dockFrame=requestAnimationFrame(drawDockDrag);
+},{passive:false});
+function dockEnd(event,cancel){
+ const d=prismDrag;
+ if(!d||event.pointerId!==d.id)return;
+ if(d.moved){
+  cancelAnimationFrame(dockFrame);drawDockDrag();
+  prismSuppressUntil=performance.now()+450;
+  if(event.cancelable)event.preventDefault();
+ }
+ dockCancel();
+ if(d.moved&&!cancel&&d.target.button.isConnected&&d.target!==d.slot)d.target.button.click();
+}
+prismDock.addEventListener('click',event=>{
+ if(event.detail>0&&performance.now()<prismSuppressUntil){event.preventDefault();event.stopImmediatePropagation();prismSuppressUntil=0;}
+},true);
+prismDock.addEventListener('pointerup',event=>dockEnd(event,false));
+prismDock.addEventListener('pointercancel',event=>dockEnd(event,true));
+prismDock.addEventListener('lostpointercapture',event=>{if(event.target===prismDock)dockEnd(event,true);});
+window.addEventListener('pointerup',event=>dockEnd(event,false));
+window.addEventListener('blur',dockCancel);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dockCancel();});
+prismDock.addEventListener('pointerdown',()=>zveGlass.sample(),{passive:true});
+prismDock.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key))zveGlass.sample();});
+if(typeof ResizeObserver==='function')new ResizeObserver(dockSnap).observe(prismDock);
+window.addEventListener('resize',()=>{dockCancel();dockSnap();});
 const prismLensNav=nav;nav=function(){if(prismDrag)dockCancel();prismThemeApply();prismLensNav();prismDock.appendChild(prismLens);dockSnap();prismThemeApply()};
 
 
@@ -1261,7 +1337,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.52',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.53',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1278,7 +1354,7 @@ function auRefresh(){
 }
 function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
-function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.52</small><h2>Новая версия ЗВЕЗДЫ</h2><p>Голосовые пакеты Звёздочки можно сохранить в настройках.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
+function auWelcome(){try{const prev=localStorage.getItem(auSeen);if(prev===auVersion)return;const d=document.createElement('dialog');d.className='clean-dialog';d.innerHTML='<div class="stack"><small>✦ ЗВЕЗДА · RC1.5.53</small><h2>Новая версия ЗВЕЗДЫ</h2><p>В настройках появился выбор качества Liquid Glass.</p><p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p><button class="btn primary" type="button">Продолжить</button></div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{try{localStorage.setItem(auSeen,auVersion)}catch{}d.remove()},{once:true});document.body.append(d);d.showModal()}catch{}}
 async function auTick(check=false){
  if(!stReg||auBusy)return;
  auBusy=true;
@@ -1482,6 +1558,17 @@ expandedTheory=function(rule){
 };
 
 
+const glassSettings=settings;
+settings=function(){
+ const options=Object.entries(zveGlass.choices).map(([id,label])=>btn('glassQuality',label,'','data-id="'+id+'" aria-pressed="'+(zveGlass.mode===id)+'"')).join('');
+ return glassSettings()+'<section class="glass zg-card"><fieldset class="zg-quality"><legend>Качество графики</legend><div class="row">'+options+'</div><small id="zvGlassCurrent" role="status">Сейчас · '+zveGlass.choices[zveGlass.quality()]+'</small></fieldset></section>';
+};
+const glassAction=newAction;
+newAction=function(action,id){
+ if(action!=='glassQuality')return glassAction(action,id);
+ if(zveGlass.set(id))document.querySelectorAll('[data-action="glassQuality"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===id)));
+ return true;
+};
 educationInstallCenter();
 installVoiceLauncher();
 gradeScopeReady=true;
