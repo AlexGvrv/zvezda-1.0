@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.62 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.63 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -125,6 +125,57 @@ body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-p
   }
 }
 
+#main > .page-title {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: clamp(2.15rem, 1.65rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+#main > .page-title::before {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 4px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--zg-section);
+}
+#main > .page-intro {
+  max-width: 62ch;
+  margin-top: 7px !important;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+#main .section-list-title {
+  margin-bottom: 0;
+  font-size: clamp(1.25rem, 1.05rem + .8vw, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+#main > .section-list-title + :is(#academyTopics,.exam-variants) { margin-top: 10px !important; }
+#main .academy-controls .academy-class-heading strong { color: var(--text); }
+#main .academy-course > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.15rem;
+}
+#main .academy-course > summary::after {
+  content: '';
+  flex: 0 0 7px;
+  height: 7px;
+  border-block-end: 2px solid var(--zg-section);
+  border-inline-end: 2px solid var(--zg-section);
+  transform: rotate(45deg);
+}
+#main .academy-course[open] > summary::after { transform: rotate(225deg); }
+#main .academy-topic h3 { font-weight: 650; line-height: 1.32; }
+#main .academy-topic-actions .btn { font-weight: 650; min-height: 44px; }
+
 #main :is(.glass,.glass.tile,.glass.hero), body.light #main .glass.hero, .zg-card {
   background: var(--panel-fill);
   border: 0;
@@ -233,7 +284,12 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   box-shadow: none;
   font-weight: 750;
 }
-body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main :is(h1,h2,h3,h4,h5,h6,summary,label,.academy-class-heading strong,.academy-controls .row.between > strong),
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main :is(h2,h3,h4,h5,h6,summary) {
+  color: var(--text);
+}
+body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main label {
+  color: var(--muted);
+}
 body:where([data-prism-section="academy"],[data-prism-section="examHub"],[data-prism-section="progress"]) #main button {
   color: var(--zg-section);
 }
