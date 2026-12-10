@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.69 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.69";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.70 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.70";
 const EDUCATION_PACKS=Object.freeze({
  "1": {
   "url": "education/class-1.16b6d721d718.json",

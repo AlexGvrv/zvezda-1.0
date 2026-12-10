@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.69 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.69'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.70 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.70'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -765,6 +765,62 @@ function gradeAcademy(){
  </div>
  <div id="academyTopics">${academyTopics(trackId)}</div>`;
 }
+// Сопоставление существующих карточек с порядком базовой ФРП 2025 из тематического плана.
+const ACADEMY_TOPIC_ORDER={
+ 5: [
+   'book-1', 'z09', 'z013', 'a01', 'a02', 'a05', 'a08', 'y005', 'y006', 'a03', 't01', 't04',
+   'z07', 'book-27', 'a07', 'z019', 'book-2', 'z016', 'z015', 'f01', 'z11', 'x004', 'f02', 'x005', 'f06',
+   'f03', 'f05', 'z12', 'j14', 'j08', 'z10', 'f04', 'y007', 'z017', 'z018', 'y008', 'y009',
+   'z13', 'v01',
+ ],
+ 6: [
+   'a03', 'z09', 'a06', 'k02', 'a05', 'a08', 't01', 't02', 't03', 't07', 'y011', 'y012',
+   'f01', 'z11', 'f02', 'x006', 'f03', 'f04', 'p04', 'z14', 'z024', 'p01', 'p06', 'p02',
+   'f05', 'z12', 'm07', 'k01', 'g01', 'a04', 'z020', 'book-extra-45', 'z021', 'z025', 'g05', 'book-extra-42',
+   'v02', 'v01',
+ ],
+ 7: [
+   'a04', 'f02', 'f03', 's01', 'p01', 'p02', 'p03', 'p06', 'k01', 'k02', 'p04', 'book-5',
+   'z026', 'e01', 'z16', 'x008', 'x009', 'x007', 'z029', 'y013', 'z030', 'y014', 'z028', 'e02',
+   'y016', 'y015', 'book-6', 'z027', 'e03', 'book-15', 'e09', 'e04', 'g01', 'book-11', 'g02', 'z031',
+   'k05', 'book-30', 'x012', 'x013', 'x014', 'z034', 'm12', 'z033', 'y017', 'm03', 'book-28', 'm02',
+   'y019', 'book-29', 'z035', 'z036', 'g05', 'z039', 'g06', 'z038', 'k03', 'k04', 'x020', 'z23',
+   'l03', 'book-extra-43', 'z037',
+ ],
+ 8: [
+   's02', 'book-3', 'z043', 's03', 'z044', 'z15', 's01', 'y031', 'book-7', 'z17', 'x010', 'z040',
+   'z041', 'z042', 'e05', 'book-14', 'e06', 'e07', 'e08', 'e04', 'book-16', 'e09', 'book-17', 'i01',
+   'x011', 'book-12', 'g04', 'x015', 'z045', 'x016', 'y021', 'z046', 'book-31', 'y023', 'm14', 'z19',
+   'x017', 'm09', 'm05', 'z20', 'm06', 'm10', 'm04', 'x018', 'm08', 'z047', 'z048', 'z049',
+   'book-32', 'g05', 'z23', 'x024', 'y029', 'y030', 'z050', 'g07', 'z22', 'book-19', 'z24', 'z051',
+   'z052', 'k09', 'g08',
+ ],
+ 9: [
+   'z15', 'e03', 'e05', 'k06', 'e08', 'e04', 'z055', 'book-18', 'i01', 'i02', 'z056', 'z057',
+   'g03', 'z058', 'z059', 'g02', 'g04', 'z060', 'book-13', 'book-21', 'n01', 'n02', 'z053', 'z054',
+   'h06', 'z17', 'z062', 'x019', 'y024', 'm09', 'z061', 'y025', 'y026', 'book-33', 'book-35', 'm11',
+   'z067', 'z21', 'z066', 'book-34', 'm07', 'z065', 'z063', 'z064', 'z24', 'z30', 'g08', 'y027',
+   'y028', 'z068', 'h07', 'z23', 'g07', 'z22', 'z069',
+ ],
+ 10: [
+   'alg-01', 'z070', 'z071', 'alg-06', 'alg-08', 'alg-09', 'e08', 'i02', 'k06', 'book-9', 'alg-16', 'alg-10',
+   'y035', 'alg-13', 'alg-17', 'k07', 'alg-11', 'x025', 'z25', 'alg-12', 'h03', 'alg-20', 'alg-23', 'alg-25',
+   'alg-26', 'z075', 'alg-22', 'alg-24', 'z072', 'z073', 'z074', 'z076', 'alg-21', 'book-10', 'h08', 'geo-32',
+   'alg-27', 'alg-29', 'alg-14', 'n01', 'n02', 'alg-15', 'k08', 'h06', 'geo-01', 'geo-10', 'book-37', 'geo-07',
+   'v02', 'geo-03', 'z083', 'geo-11', 'z080', 'geo-02', 'geo-04', 'z081', 'geo-05', 'book-38', 'z082', 'geo-33',
+   'book-39', 'k11', 'geo-06', 'k10', 'geo-08', 'y039', 'geo-09', 'g05', 'g06', 'k03', 'k04', 'book-extra-46',
+   'alg-30', 'g07', 'z24', 'z30', 'k09', 'alg-31', 'x023', 'g08', 'z22', 'x021', 'alg-03', 'x022',
+   'book-20', 'alg-33', 'alg-32',
+ ],
+ 11: [
+   'y032', 'h02', 'y034', 'h01', 'z26', 'k15', 'y033', 'book-22', 'h04', 'z27', 'z087', 'y036',
+   'z086', 'x026', 'x027', 'h05', 'z088', 'book-24', 'z089', 'k12', 'book-25', 'z090', 'k13', 'e04',
+   'z25', 'y037', 'geo-13', 'z092', 'book-40', 'z28', 'z091', 'y038', 'geo-12', 'geo-14', 'geo-15', 'v03',
+   'v04', 'geo-16', 'geo-17', 'geo-18', 'geo-23', 'm11', 'geo-19', 'geo-20', 'x028', 'geo-21', 'z29', 'z093',
+   'z21', 'geo-22', 'geo-24', 'geo-25', 'geo-26', 'geo-27', 'geo-28', 'geo-29', 'h07', 'book-extra-47', 'z094', 'z095',
+ ],
+};
+
 function academyTopics(trackId){
  const blocks=CURRICULUM.filter(c=>c.track===trackId);
  const grade=schoolGradeOf(trackId);
@@ -774,6 +830,8 @@ function academyTopics(trackId){
  const standalone=chapters.filter(topic=>!topic.rules.some(id=>listedRules.has(id)));
  const query=academyQuery.toLocaleLowerCase('ru').replace(/ё/g,'е');
  const matches=text=>text.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(query);
+ const order=ACADEMY_TOPIC_ORDER[grade];
+ if(order)return academyOrderedTopics(order,listedRules,chapters,standalone,matches);
  const seen=new Set();
  let firstCourse=true;
  const courses=blocks.map(c=>{
@@ -793,6 +851,41 @@ function academyTopics(trackId){
    </details>`;
  }).join('');
  return courses||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
+}
+function academyOrderedTopics(order,listedRules,chapters,standalone,matches){
+ const positions=new Map(order.map((id,index)=>[id,index]));
+ const rank=id=>positions.get(id)??order.length;
+ const linked=new Map();
+ for(const chapter of chapters){
+   const rules=chapter.rules.filter(id=>listedRules.has(id));
+   if(rules.length){
+     const position=rank(chapter.id);
+     // Keep a chapter with the linked rule closest to it in the plan.
+     if(position<order.length){
+       const entry=rules.reduce((closest,id)=>Math.abs(rank(id)-position)<Math.abs(rank(closest)-position)?id:closest);
+       positions.set(entry,Math.min(rank(entry),position));
+     }
+     for(const id of rules){
+       if(!linked.has(id))linked.set(id,[]);
+       linked.get(id).push(chapter.title);
+     }
+   }
+ }
+ const topics=[
+   ...Array.from(listedRules,id=>{
+     const rule=lookup(id);
+     return {id,title:rule.name,rule};
+   }),
+   ...standalone
+ ];
+ const visible=topics.filter(topic=>matches(topic.title)||(topic.rule&&(
+   matches(topic.rule.group)||linked.get(topic.id)?.some(matches)
+ )));
+ visible.sort((a,b)=>rank(a.id)-rank(b.id));
+ if(!visible.length)return '<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
+ return `<section class="glass academy-course academy-topic-list" aria-label="Темы в порядке учебного плана">
+   ${visible.map(topic=>academyTopicCard(topic.id,topic.title,topic.rule)).join('')}
+ </section>`;
 }
 function academyTopicCard(id,title,rule){
  const name=esc(title);
@@ -1425,7 +1518,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.69',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.70',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1450,9 +1543,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.69</small>
+   <small>✦ ЗВЕЗДА · RC1.5.70</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» обновлена алгебра 10 класса. Добавлены подробные правила, графики, таблицы и решённые примеры.</p>
+   <p>В «Учёбе» темы 5–11 классов теперь собраны в один список и расположены по учебному плану.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
