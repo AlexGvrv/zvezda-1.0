@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.72 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.73 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.72')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.73')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -127,13 +127,14 @@ let opened=false, rec=null, epoch=0, timer=null, utter=null, phase='idle', selec
 const blocked=()=>!voiceEnabled()||mentorGlobalBlocked() || !!(state.exam&&!state.exam.done) || !!(state.session&&!state.session.done&&state.session.type==='diagnostic');
 const voiceSessionAllowed=()=>!blocked()&&!document.hidden&&consent.accepted&&!D.open;
 const ready=()=>opened&&voiceSessionAllowed();
-const canPrepare=()=>(opened||packagesDialog.open)&&voiceSessionAllowed();
+let ruleReading=null;
+const canPrepare=()=>(opened||packagesDialog.open||ruleReading)&&voiceSessionAllowed();
 let talk=false,talkAwake=false,talkDeadline=0,talkResume=null,talkLimit=null,talkNudged=false,voiceTurn=0;
 function talkUI(){}
 function endTalk(){voiceTurn++;talkNudged=false;talk=false;talkAwake=false;clearTimeout(talkResume);clearTimeout(talkLimit);talkUI();}
 function resumeTalk(){clearTimeout(talkResume);if(!talk)return;talkResume=setTimeout(()=>{if(!talk||!ready()||!consent.voice||Date.now()>=talkDeadline){endTalk();return}if(phase==='idle')void listen();},400);}
 function phaseTo(p,label){phase=p;W.dataset.phase=p;status.textContent=label==='Готова помочь'?'':label;mic.innerHTML=p==='listening'||p==='checking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';mic.setAttribute('aria-label',p==='listening'||p==='checking'?'Остановить':p==='speaking'?'Перебить':'Говорить');read.innerHTML=p==='speaking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';read.setAttribute('aria-label',p==='speaking'?'Остановить речь':'Озвучить');el('svSpeechProgress').hidden=p!=='speaking';}
-function stopAudio(){voiceTurn++;epoch++;auroraStop();releaseLocal();clearTimeout(timer);timer=null;let r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch{}}if(utter){utter.onend=utter.onerror=null;utter=null;try{window.speechSynthesis?.cancel()}catch{}}phaseTo('idle','Готова помочь');}
+function stopAudio(){voiceTurn++;epoch++;if(ruleReading&&auroraPending?.type==='prepare')auroraCancelLoad();auroraStop();finishRuleReading();releaseLocal();clearTimeout(timer);timer=null;let r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch{}}if(utter){utter.onend=utter.onerror=null;utter=null;try{window.speechSynthesis?.cancel()}catch{}}phaseTo('idle','Готова помочь');}
 // RC13.2 — one fixed personality, Russian local female voice only.
 const TTS_KEY='zvezda-tts:'+location.pathname.replace(/index\.html$/,'');
 // RC13.8: one persona, sentence-level prosody; all voices remain local.
@@ -234,6 +235,7 @@ function close(keepModel=false,instant=false){
 function sync(){if(blocked()||!consent.accepted){if(opened)close(false,true);el('svOpen').hidden=true;return}el('svOpen').hidden=false;if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
 function open(){
  if(blocked()||!consent.accepted)return;
+ stopRuleVoice();
  const anchor=launcher.getBoundingClientRect();
  watchMicPermission();
  opened=true;
@@ -654,15 +656,7 @@ async function prepareAssets(m,signal,valid){let c=await caches.open(VCACHE),hit
 function loadScript(m){if(scriptPromise)return scriptPromise;scriptPromise=new Promise((resolve,reject)=>{let script=document.createElement('script');script.src=SCRIPT_URL;script.integrity=m.script_sri;script.crossOrigin='anonymous';let t=setTimeout(()=>{script.remove();reject(Error('script timeout'))},20000);script.onload=()=>{clearTimeout(t);window.Vosk?.Model?resolve():reject(Error('Vosk API'))};script.onerror=()=>{clearTimeout(t);script.remove();reject(Error('script'))};document.head.append(script)}).catch(e=>{scriptPromise=null;throw e});return scriptPromise;}
 async function installRussian(filesOnly=false){if(!packAllowed()||packPending||!assetInfo)return;let gen=++packGeneration,ctl=new AbortController();packAbort=ctl;packPending=true;packStarted=Date.now();packProgress=0;packTotal=assetInfo.model_bytes;setPack('initializing','Проверяю локальный кэш и файлы модели.');let valid=()=>gen===packGeneration&&packAllowed()&&!ctl.signal.aborted;let timeout=setTimeout(()=>ctl.abort(),180000),pendingModel=null,stage='Файлы и кэш';try{let verifiedBlob=await prepareAssets(assetInfo,ctl.signal,valid);if(!valid())return;if(filesOnly){setPack('saved','Vosk сохранён на устройстве.');return;}setPack('initializing','Файлы проверены. Распаковываю модель в памяти; микрофон выключен.');stage='Загрузка библиотеки';await loadScript(assetInfo);if(!valid())return;stage='Инициализация WebAssembly и модели';let bytes=await verifiedBlob.arrayBuffer();if(!valid())return;pendingModel=new window.Vosk.Model(MODEL_URL,-1,bytes);let promise=new Promise((resolve,reject)=>{if(pendingModel.ready){resolve(pendingModel);return}pendingModel.on('load',e=>e.result?resolve(pendingModel):reject(Error('model load')));pendingModel.on('error',e=>reject(Error(String(e?.error||'model error'))));});let abortPromise=new Promise((_,reject)=>ctl.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}));await Promise.race([promise,abortPromise]);if(!valid()){pendingModel?.terminate();return}if(!pendingModel?.ready)throw Error('model ready');voskModel=pendingModel;pendingModel=null;setPack('available','Модель готова. Для разговора отдельно нажми «Говорить».');}catch(e){try{pendingModel?.terminate()}catch{}if(gen===packGeneration)setPack('error',e.message==='integrity'?'Контрольная сумма не совпала. Микрофон заблокирован.':stage+' · '+String(e?.message||e).replace(/[\r\n]+/g,' ').slice(0,350)+'. Микрофон выключен. Можно повторить.');}finally{clearTimeout(timeout);if(gen===packGeneration){packPending=false;packAbort=null;packUI();}}}
 function starMicDeadline(p,ms,msg){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(msg)),ms)})]).finally(()=>clearTimeout(t));}
-let chatAudioContext=null,micCapture=null,micPermission=null;
-function getAudioContext(){
- if(!chatAudioContext||chatAudioContext.state==='closed'){
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio)throw Error('Аудиосистема недоступна');
-  chatAudioContext=new Audio();
- }
- return chatAudioContext;
-}
+let micCapture=null,micPermission=null;
 function closeAudioContext(){
  const context=chatAudioContext;
  chatAudioContext=null;
@@ -727,7 +721,7 @@ function persistConsent(){consentSaved=zvCore.saveConsent(consent);return consen
 const D=zvCore.consentDialog(),ce=id=>D.querySelector('#'+id);
 function applyVoicePrefs(){el('svAuto').checked=consent.auto;const toggle=document.getElementById('zvAutoSetting');if(toggle){toggle.checked=consent.auto;toggle.disabled=!consent.accepted;}el('svPermissionNotice').hidden=consent.voice;}
 function refreshConsentStatus(){let t=document.getElementById('zvConsentCurrent');if(t)t.textContent=(consent.accepted?'Условия приняты':'Условия не приняты')+' · '+(consent.voice?'Голос разрешён':'Голос выключен')+(consentSaved?'':' · сохранение на устройстве не подтверждено');}
-function openConsent(edit=false){if(D.open)return;endTalk();if(opened){stopAudio();pausePack();auroraCancelLoad()}ce('zcTitle').textContent=consent.accepted?'Правила и голосовые настройки':'Добро пожаловать в Звезду';ce('zcAccept').checked=consent.accepted;ce('zcVoice').checked=consent.voice;ce('zcAuto').checked=consent.auto;ce('zcSave').disabled=!consent.accepted;ce('zcSave').textContent=consent.accepted?'Сохранить настройки':'Принять и начать';ce('zcCancel').hidden=!consent.accepted;ce('zvConsentStatus').textContent='';D.showModal();}
+function openConsent(edit=false){if(D.open)return;stopRuleVoice();endTalk();if(opened){stopAudio();pausePack();auroraCancelLoad()}ce('zcTitle').textContent=consent.accepted?'Правила и голосовые настройки':'Добро пожаловать в Звезду';ce('zcAccept').checked=consent.accepted;ce('zcVoice').checked=consent.voice;ce('zcAuto').checked=consent.auto;ce('zcSave').disabled=!consent.accepted;ce('zcSave').textContent=consent.accepted?'Сохранить настройки':'Принять и начать';ce('zcCancel').hidden=!consent.accepted;ce('zvConsentStatus').textContent='';D.showModal();}
 ce('zcAccept').addEventListener('change',()=>{ce('zcSave').disabled=!ce('zcAccept').checked});
 ce('zcSave').addEventListener('click',()=>{if(!ce('zcAccept').checked)return;let wasVoice=consent.voice;consent={...consent,accepted:true,voice:ce('zcVoice').checked,auto:ce('zcAuto').checked};persistConsent();if(wasVoice&&!consent.voice){stopAudio();pausePack();freeModel()}if(!consent.voice&&!consent.auto)auroraCancelLoad();applyVoicePrefs();D.close();sync();packUI();if(opened)void prepareAll();refreshConsentStatus();if(!consentSaved){alert('Настройки действуют в этой вкладке. Браузер не разрешил сохранить их; после перезагрузки потребуется повторное подтверждение.')}});
 ce('zcCancel').addEventListener('click',()=>{if(consent.accepted){D.close();packUI();if(opened)void prepareAll()}});
@@ -854,27 +848,30 @@ async function prepareAll(){
 }
 function refreshTts(){auroraUI();}
 const STAR_TEXT_ANSWER='Ответ доступен текстом.';
-function speakLocal(text,allowed){
+function finishRuleReading(message=''){
+ const job=ruleReading;
+ ruleReading=null;
+ job?.finish(message);
+}
+function speakLocal(parts,allowed,onPlaying,finish){
  const synth=window.speechSynthesis;
  try{
   const voice=synth?.getVoices().find(v=>v.localService===true&&/^ru(?:[-_]|$)/i.test(v.lang));
-  if(!voice||!window.SpeechSynthesisUtterance)return false;
-  const parts=speechChunks(text);
-  if(!parts.length)return false;
+  if(!voice||!window.SpeechSynthesisUtterance||!parts.length)return false;
   const next=index=>{
    const line=new SpeechSynthesisUtterance(parts[index]);
    line.voice=voice;line.lang=voice.lang;
    line.onend=()=>{
     if(utter!==line)return;
     utter=null;
-    if(!allowed()||index+1===parts.length){phaseTo('idle','Готова помочь');return;}
-    try{next(index+1)}catch{utter=null;phaseTo('idle','Локальный голос недоступен. '+STAR_TEXT_ANSWER);}
+    if(!allowed()||index+1===parts.length){finish();return;}
+    try{next(index+1)}catch{utter=null;finish('Локальный голос недоступен.');}
    };
    line.onerror=()=>{
-    if(utter===line){utter=null;phaseTo('idle','Локальный голос недоступен. '+STAR_TEXT_ANSWER);}
+    if(utter===line){utter=null;finish('Локальный голос недоступен.');}
    };
    utter=line;
-   phaseTo('speaking','Говорю локальным голосом устройства…');
+   onPlaying('Говорю локальным голосом устройства…');
    synth.speak(line);
   };
   next(0);
@@ -884,40 +881,50 @@ function speakLocal(text,allowed){
   return false;
  }
 }
-function speakWithoutAurora(text,message,allowed){
- if(!speakLocal(text,allowed))phaseTo('idle',message+' '+STAR_TEXT_ANSWER);
-}
-async function speak(text,playback=null,preview=false){
- const allowed=()=>preview?packagesDialog.open&&voiceSessionAllowed():ready();
- if(!allowed()||!text||!guardOutputText(text)){
+async function speak(text,playback=null,preview=false,rule=null){
+ const allowed=()=>rule?ruleReading===rule&&!opened&&!packagesDialog.open&&voiceSessionAllowed():
+  preview?packagesDialog.open&&voiceSessionAllowed():ready();
+ if(rule){
+  // The reader receives only published rule content. Chat output still passes GUARD.
+  if(opened||packagesDialog.open||!voiceSessionAllowed()||!text){
+   rule.finish('Озвучка сейчас недоступна.');
+   return;
+  }
+ }else if(!allowed()||!text||!guardOutputText(text))return;
 
-  return;
- }
- stopAudio();auroraManual=true;
+ stopAudio();
+ ruleReading=rule;
+ auroraManual=true;
  const token=++auroraToken;
- if(Date.now()<auroraRetryAt){
-
-  speakWithoutAurora(text,auroraError,allowed);
-  return;
- }
+ const parts=speechChunks(text);
+ const onPlaying=rule?rule.playing:label=>phaseTo('speaking',label);
+ const finish=rule?finishRuleReading:message=>phaseTo('idle',message?message+' '+STAR_TEXT_ANSWER:'Готова помочь');
+ let index=0;
+ const fallback=message=>{
+  if(!allowed())return;
+  if(!speakLocal(parts.slice(index),allowed,onPlaying,finish)){
+   finish(rule?'Голос сейчас недоступен на этом устройстве.':message);
+  }
+ };
+ if(!parts.length){finish();return;}
+ if(Date.now()<auroraRetryAt){fallback(auroraError);return;}
  const AC=window.AudioContext||window.webkitAudioContext;
- if(!playback&&!AC){speakWithoutAurora(text,'Аудио недоступно.',allowed);return;}
+ if(!playback&&!AC){fallback('Аудио недоступно.');return;}
  try{
   const ctx=playback||getAudioContext();
   auroraAudio={ctx};clearTimeout(auroraIdleTimer);
-  phaseTo('speaking','Готовлю ответ…');
+  if(!rule)phaseTo('speaking','Готовлю ответ…');
   if(ctx.state!=='running')await starMicDeadline(ctx.resume(),5000,'Аудиосистема не запустилась');
   if(token!==auroraToken||!allowed())return;
   const worker=await prepareAurora();
   if(token!==auroraToken||!allowed())return;
   if(!worker){
-   auroraStop();speakWithoutAurora(text,auroraError||'Голос пока не подготовлен.',allowed);return;
+   auroraStop();fallback(auroraError||'Голос пока не подготовлен.');return;
   }
-  const parts=speechChunks(text);
-  for(let i=0;i<parts.length;i++){
+  while(index<parts.length){
    if(token!==auroraToken||!allowed())return;
-   el('svSpeechProgress').textContent='Фрагмент '+(i+1)+' из '+parts.length;
-   const prosody=starAuroraProsody(parts[i]);
+   if(!rule)el('svSpeechProgress').textContent='Фрагмент '+(index+1)+' из '+parts.length;
+   const prosody=starAuroraProsody(parts[index]);
    let samples;
    try{samples=await auroraRequest(worker,'synthesize',prosody);}
    catch(error){
@@ -930,16 +937,21 @@ async function speak(text,playback=null,preview=false){
    buf.copyToChannel(samples,0);
    const src=ctx.createBufferSource();
    src.buffer=buf;src.connect(ctx.destination);auroraAudio.source=src;
-   phaseTo('speaking','Говорю…');
+   onPlaying('Говорю…');
    await new Promise(resolve=>{src.onended=resolve;src.start();});
    if(token!==auroraToken||!allowed())return;
-   await new Promise(resolve=>setTimeout(resolve,prosody.pause));
+   index++;
+   if(index<parts.length)await new Promise(resolve=>setTimeout(resolve,prosody.pause));
   }
-  if(token===auroraToken){auroraStop();phaseTo('idle','Готова помочь');}
+  if(token===auroraToken){auroraStop();finish();}
  }catch{
-  if(token===auroraToken){auroraStop();speakWithoutAurora(text,'Не удалось запустить озвучку.',allowed);}
+  if(token===auroraToken){auroraStop();fallback('Не удалось запустить озвучку.');}
  }
 }
+ruleVoiceEngine={
+ read(text,finish,playing){void speak(text,null,false,{finish,playing});},
+ stop(){if(ruleReading)stopAudio();}
+};
 
 consentSaved=consent.accepted;applyVoicePrefs();if(!consent.accepted)openConsent();
 document.addEventListener('zvezda-voice-availability',sync);
@@ -950,6 +962,7 @@ async function downloadVosk(){
 }
 document.addEventListener('zvezda-voice-download',async()=>{
  if(!voiceSessionAllowed()||packagesDialog.open)return;
+ stopRuleVoice();
  packagesDialog.showModal();
  packUI();
  await downloadVosk();

@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.72 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.73 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.72';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.73';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -347,6 +347,142 @@ async function educationInspectVoice(){
  node.textContent='Aurora · '+(synthesis?'сохранена':'не загружена')+' · Vosk · '+(recognition?'сохранён':'не загружен');
 }
 
+function ruleVoiceScope(key,title){
+ return `data-rule-voice-scope="${esc(key)}" data-rule-voice-title="${esc(title)}"`;
+}
+function ruleVoiceBar(label=''){
+ return `<div class="rule-voice-bar">
+  ${label?'<div class="eyebrow">'+label+'</div>':''}
+  <button type="button" class="rule-voice-button" aria-pressed="false">
+   <svg class="rule-voice-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+   <svg class="rule-voice-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+   <span>Озвучить</span>
+  </button>
+  <div class="rule-voice-status" role="status"></div>
+ </div>`;
+}
+function ruleMathOperand(text){
+ return /^(?:\d+(?:[.,]\d+)?|[\p{L}])$/u.test(text)?text:`(${text})`;
+}
+function ruleMathText(node){
+ if(node.nodeType===Node.TEXT_NODE)return node.data;
+ if(node.nodeType!==Node.ELEMENT_NODE)return '';
+ const name=node.localName;
+ if(name==='span'){
+  if(node.classList.contains('ac15-frac')&&node.children.length===2){
+   return Array.from(node.children,child=>ruleMathOperand(ruleMathText(child).trim())).join('/');
+  }
+  return Array.from(node.childNodes,ruleMathText).join('');
+ }
+ if(name==='sup')return '^'+ruleMathOperand(node.textContent.trim());
+ if(name==='annotation'||name==='annotation-xml')return '';
+ if(!node.children.length)return node.textContent.trim();
+ const parts=Array.from(node.children,ruleMathText);
+ const [base,index,power]=parts;
+ if(name==='mfrac')return parts.map(ruleMathOperand).join('/');
+ if(name==='msqrt')return `√(${parts.join(' ')})`;
+ if(name==='mroot')return `корень степени ${index} из выражения ${base}`;
+ if(name==='msup')return index==='∘'?`${base}°`:`${ruleMathOperand(base)}^${ruleMathOperand(index)}`;
+ if(name==='msub')return `${base} с индексом ${index}`;
+ if(name==='msubsup')return `${base} с индексом ${index}, в степени ${power}`;
+ if(name==='mover'&&index==='→')return 'вектор '+base;
+ if(name==='mover'&&index==='¯')return base+' с чертой';
+ return parts.filter(Boolean).join(name==='mtable'?'. ':name==='mtr'?', ':' ');
+}
+function ruleVoiceText(scope){
+ const source=scope.querySelector(':scope > [data-rule-voice-text], :scope > .academy-book-body');
+ const chunks=[scope.dataset.ruleVoiceTitle,'\n'];
+ let ended=false;
+ function read(node){
+  if(ended)return;
+  if(node.nodeType===Node.TEXT_NODE){chunks.push(node.data.replace(/\s+/gu,' '));return;}
+  if(node.nodeType!==Node.ELEMENT_NODE)return;
+  if(node.hasAttribute('data-rule-voice-end')){ended=true;return;}
+  if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-scope],.knowledge-tag,small.muted,svg,pre,button'))return;
+  if(node.matches('math,.ac15-frac')){chunks.push(' ',ruleMathText(node),' ');return;}
+  if(node.localName==='sup'){chunks.push(ruleMathText(node));return;}
+  if(node.localName==='sub'){chunks.push(' с индексом ',node.textContent,' ');return;}
+  const block=node.matches('p,li,ol,ul,div,section,h2,h3,h4,summary,caption,tr,br,figcaption');
+  if(block)chunks.push('\n');
+  for(const child of node.childNodes)read(child);
+  if(block)chunks.push('\n');
+  if(node.matches('th,td')&&node.nextElementSibling)chunks.push(/[,.;!?]$/.test(chunks.at(-1)?.trim())?' ':', ');
+ }
+ if(source)read(source);
+ return chunks.join('').split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
+}
+
+let ruleVoiceJob=null,ruleVoiceEngine=null,chatAudioContext=null;
+function getAudioContext(){
+ if(!chatAudioContext||chatAudioContext.state==='closed'){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw Error('Аудиосистема недоступна');
+  chatAudioContext=new Audio();
+ }
+ return chatAudioContext;
+}
+function ruleVoiceAllowed(){
+ return voiceEnabled()&&zvCore.readConsent().accepted&&!document.hidden&&!mentorGlobalBlocked()&&
+  !(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done&&state.session.type==='diagnostic');
+}
+function ruleVoiceUI(scope,playing,message=''){
+ const bar=scope?.querySelector(':scope > .rule-voice-bar');
+ if(!bar)return;
+ const button=bar.querySelector('button');
+ button.setAttribute('aria-pressed',String(playing));
+ button.querySelector('span').textContent=playing?'Остановить':'Озвучить';
+ bar.querySelector('[role="status"]').textContent=message;
+}
+function stopRuleVoice(message=''){
+ const job=ruleVoiceJob;
+ if(!job)return;
+ ruleVoiceJob=null;
+ ruleVoiceUI(job.scope,false,message);
+ ruleVoiceEngine?.stop();
+}
+function syncRuleVoice(){
+ const job=ruleVoiceJob;
+ if(!job)return;
+ const scope=document.querySelector(`#main [data-rule-voice-scope="${CSS.escape(job.key)}"]`);
+ if(!scope||scope.matches('details:not([open])')||!ruleVoiceAllowed()){stopRuleVoice();return;}
+ if(scope!==job.scope){
+  job.scope=scope;
+  ruleVoiceUI(scope,true,job.message);
+ }
+}
+async function toggleRuleVoice(scope){
+ const key=scope.dataset.ruleVoiceScope;
+ if(ruleVoiceJob?.key===key){stopRuleVoice();return;}
+ stopRuleVoice();
+ if(!ruleVoiceAllowed()){
+  ruleVoiceUI(scope,false,voiceEnabled()?'Озвучка сейчас недоступна.':'Звёздочку можно включить в настройках.');
+  return;
+ }
+ const job={key,scope,message:'Готовлю озвучку…'};
+ ruleVoiceJob=job;
+ ruleVoiceUI(scope,true,job.message);
+ // Start unlocking audio while the click still grants browser playback permission.
+ try{
+  const context=getAudioContext();
+  if(context.state!=='running')void context.resume().catch(()=>{});
+ }catch{}
+ try{
+  await loadVoiceController();
+  if(ruleVoiceJob!==job)return;
+  ruleVoiceEngine.read(ruleVoiceText(job.scope),message=>{
+   if(ruleVoiceJob!==job)return;
+   ruleVoiceJob=null;
+   ruleVoiceUI(job.scope,false,message);
+  },()=>{
+   if(ruleVoiceJob!==job||!job.message)return;
+   job.message='';
+   ruleVoiceUI(job.scope,true);
+  });
+ }catch{
+  if(ruleVoiceJob===job)stopRuleVoice('Не удалось запустить озвучку. Попробуй ещё раз.');
+ }
+}
+
 let voiceControllerTask=null,voiceControllerReady=false;
 function loadVoiceController(){
  if(voiceControllerTask)return voiceControllerTask;
@@ -390,9 +526,21 @@ function installVoiceLauncher(){
   });
  };
  launcher.addEventListener('click',open);
+ const main=document.getElementById('main');
+ main.addEventListener('click',event=>{
+  const button=event.target.closest('.rule-voice-button');
+  if(button)void toggleRuleVoice(button.closest('[data-rule-voice-scope]'));
+ });
+ main.addEventListener('toggle',event=>{
+  if(event.target===ruleVoiceJob?.scope&&!event.target.open)stopRuleVoice();
+ },true);
+ document.addEventListener('zvezda-voice-availability',syncRuleVoice);
+ document.addEventListener('visibilitychange',syncRuleVoice);
+ window.addEventListener('pagehide',()=>stopRuleVoice());
  const baseRender=render;
  render=function(){
   baseRender();
+  syncRuleVoice();
   if(!voiceControllerReady)launcher.hidden=mentorGlobalBlocked()||!!(state.exam&&!state.exam.done)||!!(state.session&&!state.session.done&&state.session.type==='diagnostic')||!voiceEnabled()||!zvCore.readConsent().accepted;
  };
  const previousSettings=settings;
