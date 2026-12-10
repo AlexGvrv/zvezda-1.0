@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.70 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.71 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.70';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.71';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -54,7 +54,14 @@ function educationAllowed(url){
  return Object.values(EDUCATION_PACKS).some(pack=>new URL(pack.url,educationBase).href===url);
 }
 function educationCount(id,level){return EDUCATION_COUNTS[id]?.[level]??DIFFICULTY_070[id]?.[level-1]?.length??0;}
-function educationGrades(ids){return [...new Set(ids.map(id=>EDUCATION_COUNTS[id]?.[0]).filter(Boolean))];}
+function educationGrades(ids,grade=0){
+ return [...new Set(ids.map(id=>{
+  const owner=EDUCATION_COUNTS[id]?.[0];
+  if(grade)return ACADEMY_IMPORTED_RULES[grade]?.[id]?grade:owner;
+  if(!owner||educationLoaded.has(owner))return owner;
+  return [...educationLoaded].find(savedGrade=>ACADEMY_IMPORTED_RULES[savedGrade]?.[id])??owner;
+ }).filter(Boolean))];
+}
 function educationReady(ids){return educationGrades(ids).every(grade=>educationLoaded.has(grade));}
 function educationSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+' МБ':Math.ceil(bytes/1024)+' КБ';}
 async function educationCache(){try{return await window.caches?.open(educationCacheKey);}catch{return null;}}
@@ -172,13 +179,13 @@ function educationExamPackages(){
 function educationLessonGrades(id,track){
  const selected=schoolGradeOf(track),limit=profileGrade();
  const chapters=ACADEMY_BOOK.filter(topic=>topic.rules.includes(id)&&(selected?topic.grade===selected:topic.grade<=limit));
- return [...new Set([...educationGrades([id]),...chapters.map(topic=>topic.grade)])];
+ return [...new Set([...educationGrades([id],selected),...chapters.map(topic=>topic.grade)])];
 }
 
 function educationClassGrades(grade){
  const tracks=['school'+grade+'b','school'+grade+'a'];
  const ids=RULES.filter(rule=>rule.tracks.some(track=>tracks.includes(track))).map(rule=>rule.id);
- return [...new Set([grade,...educationGrades(ids)])];
+ return [...new Set([grade,...educationGrades(ids,grade)])];
 }
 function educationCenter(){
  const rows=Object.entries(EDUCATION_PACKS).map(([grade,pack])=>{
