@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.67 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.67'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.68 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.68'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1425,7 +1425,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.67',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.68',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -1450,9 +1450,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.67</small>
+   <small>✦ ЗВЕЗДА · RC1.5.68</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Справочник для 1–4 классов пополнился правилами, схемами и примерами.</p>
+   <p>В «Учёбе» обновлены геометрия и тригонометрия для 10–11 классов. Добавлены подробные правила, схемы и решённые примеры.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -1530,7 +1530,7 @@ const ac15old=expandedTheory;expandedTheory=function(r){let html=ac15old(r);cons
 
 const ac159fig={"m05": "<path d=\"M20 110 L90 20 L200 110 Z M90 20 V110 M90 100 H100 V110\"/><text x=\"100\" y=\"70\">h</text><text x=\"110\" y=\"130\">a</text>", "m07": "<circle cx=\"110\" cy=\"70\" r=\"50\"/><path d=\"M110 70 H160\"/><text x=\"130\" y=\"62\">r</text><circle cx=\"110\" cy=\"70\" r=\"2\"/>", "m11": "<path d=\"M20 110 L100 110 L150 25 M20 110 L150 25 M90 104 L100 110 L90 116 M139 31 L150 25 L149 38 M138 26 L150 25 L145 37\"/><text x=\"55\" y=\"104\">a</text><text x=\"133\" y=\"77\">b</text><text x=\"55\" y=\"60\">a+b</text>"};const ac159prev=expandedTheory;expandedTheory=function(r){let h=ac159prev(r);if(ac159fig[r.id])h=h.replace("</article>",'<section><h2>Чертёж</h2><svg viewBox="0 0 220 145" style="width:100%;max-width:340px;display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="1.5"><g style="font:14px sans-serif">'+ac159fig[r.id]+'</g></svg></section></article>');return h;};
 
-const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные числа и делимость","rules":["a01","a02","a03","a05","a06","a08","k02"]},{"id":"book-2","grade":5,"title":"Дроби, отношения и проценты","rules":["f01","f02","f03","f04","f05","f06","p01","p02","p03","p04"]},{"id":"book-3","grade":8,"title":"Действительные числа, корни и приближения","rules":["a04","s01","s02"]},{"id":"book-4","grade":11,"title":"Комплексные числа","rules":["e05"]},{"id":"book-5","grade":7,"title":"Выражения, переменные и допустимые значения","rules":["e01","e02"]},{"id":"book-6","grade":7,"title":"Одночлены, многочлены и разложение на множители","rules":["e01","e02","s01"]},{"id":"book-7","grade":8,"title":"Алгебраические дроби","rules":["f01","e08"]},{"id":"book-8","grade":8,"title":"Корни и рационализация знаменателя","rules":["s02","s03"]},{"id":"book-9","grade":10,"title":"Степени с действительными показателями и логарифмы","rules":["h01","h02","k15"]},{"id":"book-10","grade":10,"title":"Тригонометрические тождества и преобразования","rules":["h03","h08"]},{"id":"book-11","grade":7,"title":"Понятие функции и её свойства","rules":["g02","g03"]},{"id":"book-12","grade":8,"title":"Основные функции и их графики","rules":["g02","g03","g04","h01"]},{"id":"book-13","grade":9,"title":"Преобразования графиков","rules":["g02","g03","h03"]},{"id":"book-14","grade":8,"title":"Уравнения с одной переменной","rules":["e03","e05","e06","e07","e08","h02","h08","k15"]},{"id":"book-15","grade":7,"title":"Уравнения с двумя переменными","rules":["e04","g02"]},{"id":"book-16","grade":8,"title":"Системы уравнений","rules":["e04"]},{"id":"book-17","grade":8,"title":"Неравенства и метод интервалов","rules":["i01","i02"]},{"id":"book-18","grade":9,"title":"Приёмы доказательства неравенств","rules":["i01","i02"]},{"id":"book-19","grade":8,"title":"Комбинаторика","rules":["g07"]},{"id":"book-20","grade":10,"title":"Бином Ньютона","rules":["s01"]},{"id":"book-21","grade":9,"title":"Последовательности и прогрессии","rules":["n01","n02","k08"]},{"id":"book-22","grade":11,"title":"Предел и непрерывность","rules":["h04"]},{"id":"book-23","grade":10,"title":"Производная","rules":["h04","h05"]},{"id":"book-24","grade":11,"title":"Исследование функций производной","rules":["h04","h05"]},{"id":"book-25","grade":11,"title":"Первообразная и определённый интеграл","rules":["k12","k13","h04"]},{"id":"book-26","grade":11,"title":"Уравнения с производной и начальные условия","rules":["h04","k13"]},{"id":"book-27","grade":5,"title":"Геометрические объекты, углы и симметрия","rules":["m01","k05"]},{"id":"book-28","grade":7,"title":"Перпендикулярные и параллельные прямые","rules":["m03","k05"]},{"id":"book-29","grade":7,"title":"Геометрические построения","rules":["m02","m03","m07"]},{"id":"book-30","grade":7,"title":"Треугольники: от построения до площади","rules":["m02","m04","m05","m09"]},{"id":"book-31","grade":8,"title":"Четырёхугольники и площади","rules":["m01","m06","k11"]},{"id":"book-32","course":"Геометрия","grade":8,"title":"Окружность, касательная и взаимное расположение","rules":["m07"]},{"id":"book-33","grade":9,"title":"Углы, отрезки и площади в круге","rules":["m07","m08"]},{"id":"book-34","grade":9,"title":"Правильные многоугольники","rules":["m01","m07"]},{"id":"book-35","grade":9,"title":"Векторы, координаты и длина","rules":["m11"]},{"id":"book-36","course":"Геометрия","grade":10,"title":"Действия с векторами","rules":["m11"]},{"id":"book-37","course":"Геометрия","grade":10,"title":"Прямые и плоскости в пространстве","rules":["m11"]},{"id":"book-38","course":"Геометрия","grade":10,"title":"Двугранные и многогранные углы","rules":["m11"]},{"id":"book-39","grade":10,"title":"Призмы, пирамиды и многогранники","rules":["v01","v02","v04","k11"]},{"id":"book-40","grade":11,"title":"Цилиндр, конус и шар","rules":["v03","v04"]},{"id":"book-extra-41","grade":6,"title":"Масштаб, пропорции и задачи на движение","rules":["p04","t01","t02"]},{"id":"book-extra-42","grade":6,"title":"Данные, таблицы и диаграммы","rules":["k03","k04","g05"]},{"id":"book-extra-43","grade":7,"title":"Вероятность и модели случайных опытов","rules":["g06","g07"]},{"id":"book-extra-44","grade":5,"title":"Десятичные дроби и округление","rules":["f04","f06"]},{"id":"book-extra-45","grade":6,"title":"Отрицательные числа и координатная прямая","rules":["a04","g01"]},{"id":"book-extra-46","grade":10,"title":"Статистика: разброс и сравнение групп","rules":["g05","g06","k03","k04"]},{"id":"book-extra-47","grade":11,"title":"Условная вероятность и ожидаемое значение","rules":["g07","h07"]},
+const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные числа и делимость","rules":["a01","a02","a03","a05","a06","a08","k02"]},{"id":"book-2","grade":5,"title":"Дроби, отношения и проценты","rules":["f01","f02","f03","f04","f05","f06","p01","p02","p03","p04"]},{"id":"book-3","grade":8,"title":"Действительные числа, корни и приближения","rules":["a04","s01","s02"]},{"id":"book-4","grade":11,"title":"Комплексные числа","rules":["e05"]},{"id":"book-5","grade":7,"title":"Выражения, переменные и допустимые значения","rules":["e01","e02"]},{"id":"book-6","grade":7,"title":"Одночлены, многочлены и разложение на множители","rules":["e01","e02","s01"]},{"id":"book-7","grade":8,"title":"Алгебраические дроби","rules":["f01","e08"]},{"id":"book-8","grade":8,"title":"Корни и рационализация знаменателя","rules":["s02","s03"]},{"id":"book-9","grade":10,"title":"Степени с действительными показателями и логарифмы","rules":["h01","h02","k15"]},{"id":"book-10","grade":10,"title":"Тригонометрические тождества и преобразования","rules":["h03","h08"],"course":"Алгебра и начала анализа"},{"id":"book-11","grade":7,"title":"Понятие функции и её свойства","rules":["g02","g03"]},{"id":"book-12","grade":8,"title":"Основные функции и их графики","rules":["g02","g03","g04","h01"]},{"id":"book-13","grade":9,"title":"Преобразования графиков","rules":["g02","g03","h03"]},{"id":"book-14","grade":8,"title":"Уравнения с одной переменной","rules":["e03","e05","e06","e07","e08","h02","h08","k15"]},{"id":"book-15","grade":7,"title":"Уравнения с двумя переменными","rules":["e04","g02"]},{"id":"book-16","grade":8,"title":"Системы уравнений","rules":["e04"]},{"id":"book-17","grade":8,"title":"Неравенства и метод интервалов","rules":["i01","i02"]},{"id":"book-18","grade":9,"title":"Приёмы доказательства неравенств","rules":["i01","i02"]},{"id":"book-19","grade":8,"title":"Комбинаторика","rules":["g07"]},{"id":"book-20","grade":10,"title":"Бином Ньютона","rules":["s01"]},{"id":"book-21","grade":9,"title":"Последовательности и прогрессии","rules":["n01","n02","k08"]},{"id":"book-22","grade":11,"title":"Предел и непрерывность","rules":["h04"]},{"id":"book-23","grade":10,"title":"Производная","rules":["h04","h05"]},{"id":"book-24","grade":11,"title":"Исследование функций производной","rules":["h04","h05"]},{"id":"book-25","grade":11,"title":"Первообразная и определённый интеграл","rules":["k12","k13","h04"]},{"id":"book-26","grade":11,"title":"Уравнения с производной и начальные условия","rules":["h04","k13"]},{"id":"book-27","grade":5,"title":"Геометрические объекты, углы и симметрия","rules":["m01","k05"]},{"id":"book-28","grade":7,"title":"Перпендикулярные и параллельные прямые","rules":["m03","k05"]},{"id":"book-29","grade":7,"title":"Геометрические построения","rules":["m02","m03","m07"]},{"id":"book-30","grade":7,"title":"Треугольники: от построения до площади","rules":["m02","m04","m05","m09"]},{"id":"book-31","grade":8,"title":"Четырёхугольники и площади","rules":["m01","m06","k11"]},{"id":"book-32","course":"Геометрия","grade":8,"title":"Окружность, касательная и взаимное расположение","rules":["m07"]},{"id":"book-33","grade":9,"title":"Углы, отрезки и площади в круге","rules":["m07","m08"]},{"id":"book-34","grade":9,"title":"Правильные многоугольники","rules":["m01","m07"]},{"id":"book-35","grade":9,"title":"Векторы, координаты и длина","rules":["m11"]},{"id":"book-36","grade":10,"title":"Векторы в пространстве: от чертежа к вычислениям","rules":["m11"],"course":"Геометрия"},{"id":"book-37","grade":10,"title":"Прямые и плоскости в пространстве","rules":["m11"],"course":"Геометрия"},{"id":"book-38","grade":10,"title":"Двугранные и многогранные углы","rules":["m11"],"course":"Геометрия"},{"id":"book-39","grade":10,"title":"Призмы, площади поверхностей и ортогональная проекция","rules":["v01","v02","v04","k11"],"course":"Геометрия"},{"id":"book-40","grade":11,"title":"Цилиндр, его сечения и развёртка","rules":["v03","v04","z091"],"course":"Геометрия"},{"id":"book-extra-41","grade":6,"title":"Масштаб, пропорции и задачи на движение","rules":["p04","t01","t02"]},{"id":"book-extra-42","grade":6,"title":"Данные, таблицы и диаграммы","rules":["k03","k04","g05"]},{"id":"book-extra-43","grade":7,"title":"Вероятность и модели случайных опытов","rules":["g06","g07"]},{"id":"book-extra-44","grade":5,"title":"Десятичные дроби и округление","rules":["f04","f06"]},{"id":"book-extra-45","grade":6,"title":"Отрицательные числа и координатная прямая","rules":["a04","g01"]},{"id":"book-extra-46","grade":10,"title":"Статистика: разброс и сравнение групп","rules":["g05","g06","k03","k04"]},{"id":"book-extra-47","grade":11,"title":"Условная вероятность и ожидаемое значение","rules":["g07","h07"]},
  {"id":"primary-01","grade":1,"title":"Числа, цифры и натуральный ряд","rules":["j03"]},
  {"id":"primary-02","grade":1,"title":"Как сравнивать числа","rules":["j03"]},
  {"id":"primary-03","grade":1,"title":"Сложение и таблица до 20","rules":["j01"]},
@@ -1577,6 +1577,40 @@ const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные ч�
  {"id":"primary-44","grade":4,"title":"Движение в одном направлении и догонка","rules":["t06"]},
  {"id":"primary-45","grade":4,"title":"Часть от числа и число по его части","rules":["j11"]},
  {"id":"primary-46","grade":4,"title":"Геометрические задачи на периметр и площадь","rules":["j14"]}
+,
+ {"id":"geo-01","grade":10,"title":"Аксиомы стереометрии и выбор плоскости","rules":[],"course":"Геометрия"},
+ {"id":"geo-02","grade":10,"title":"Углы между прямыми и скрещивающимися рёбрами","rules":[],"course":"Геометрия"},
+ {"id":"geo-03","grade":10,"title":"Тетраэдр, параллелепипед и построение сечений","rules":["z083"],"course":"Геометрия"},
+ {"id":"geo-04","grade":10,"title":"Перпендикулярность прямой и плоскости","rules":[],"course":"Геометрия"},
+ {"id":"geo-05","grade":10,"title":"Наклонная, её проекция и угол между прямой и плоскостью","rules":["z082"],"course":"Геометрия"},
+ {"id":"geo-06","grade":10,"title":"Прямоугольный параллелепипед и пространственная диагональ","rules":["k10"],"course":"Геометрия"},
+ {"id":"geo-07","grade":10,"title":"Многогранники, геометрические тела и формула Эйлера","rules":[],"course":"Геометрия"},
+ {"id":"geo-08","grade":10,"title":"Пирамида, апофема и усечённая пирамида","rules":["y039"],"course":"Геометрия"},
+ {"id":"geo-09","grade":10,"title":"Пространственная симметрия и пять правильных многогранников","rules":[],"course":"Геометрия"},
+ {"id":"geo-10","grade":10,"title":"Параллельная проекция и рисунок пространственной фигуры","rules":[],"course":"Геометрия"},
+ {"id":"geo-11","grade":10,"title":"Как аксиомы превращаются в доказательства","rules":[],"course":"Геометрия"},
+ {"id":"geo-12","grade":11,"title":"Конус, развёртка и усечённый конус","rules":["y038"],"course":"Геометрия"},
+ {"id":"geo-13","grade":11,"title":"Сфера, шар, сечение и касательная плоскость","rules":["y037","z092"],"course":"Геометрия"},
+ {"id":"geo-14","grade":11,"title":"Вписанные сферы и конические сечения","rules":[],"course":"Геометрия"},
+ {"id":"geo-15","grade":11,"title":"Объём и прямоугольный параллелепипед","rules":[],"course":"Геометрия"},
+ {"id":"geo-16","grade":11,"title":"Объём призмы и цилиндра. Метод поперечных сечений","rules":["v03"],"course":"Геометрия"},
+ {"id":"geo-17","grade":11,"title":"Объёмы пирамиды, конуса и усечённых тел","rules":["v04"],"course":"Геометрия"},
+ {"id":"geo-18","grade":11,"title":"Объём шара, шарового сегмента, слоя и сектора","rules":["y037"],"course":"Геометрия"},
+ {"id":"geo-19","grade":11,"title":"Векторы в пространстве и правило параллелепипеда","rules":["m11"],"course":"Геометрия"},
+ {"id":"geo-20","grade":11,"title":"Координаты точки, вектора и уравнение сферы","rules":["x028"],"course":"Геометрия"},
+ {"id":"geo-21","grade":11,"title":"Тригонометрия пространственных углов и скалярное произведение","rules":["z093"],"course":"Геометрия"},
+ {"id":"geo-22","grade":11,"title":"Уравнение плоскости и расстояние до неё","rules":[],"course":"Геометрия"},
+ {"id":"geo-23","grade":11,"title":"Движения, отражения и подобие в пространстве","rules":[],"course":"Геометрия"},
+ {"id":"geo-24","grade":11,"title":"Касательная, хорда, секущая и углы в окружности","rules":[],"course":"Геометрия"},
+ {"id":"geo-25","grade":11,"title":"Вписанный и описанный четырёхугольники","rules":[],"course":"Геометрия"},
+ {"id":"geo-26","grade":11,"title":"Медиана и биссектриса треугольника","rules":[],"course":"Геометрия"},
+ {"id":"geo-27","grade":11,"title":"Решение треугольников: синусы, косинусы и площадь","rules":[],"course":"Геометрия"},
+ {"id":"geo-28","grade":11,"title":"Задача Эйлера, прямая Эйлера и окружность девяти точек","rules":[],"course":"Геометрия"},
+ {"id":"geo-29","grade":11,"title":"Теоремы Менелая и Чевы","rules":[],"course":"Геометрия"},
+ {"id":"geo-30","grade":11,"title":"Эллипс: фокусы, оси, эксцентриситет","rules":[],"course":"Геометрия"},
+ {"id":"geo-31","grade":11,"title":"Гипербола и парабола: фокусы, директрисы и асимптоты","rules":[],"course":"Геометрия"},
+ {"id":"geo-32","grade":10,"title":"Тригонометрические уравнения и отбор корней","rules":["h08"],"course":"Алгебра и начала анализа"},
+ {"id":"geo-33","grade":10,"title":"Тригонометрия в стереометрии: как выбрать формулу","rules":[],"course":"Геометрия"}
 ];
 function academyBookMath(text){
  // The authored notes use Unicode powers or balanced ^(...) notation.
@@ -1638,6 +1672,33 @@ const primaryBookColumns={
  'sub-column':['Вычитание столбиком','  700\n− 386\n─────\n  314'],
  'multiply-column':['Умножение столбиком','  3047\n×    6\n──────\n 18282']
 };
+const geometryBookFigures={
+ inclination:['Наклонная AB, высота AH, её проекция HB и угол φ',`
+   <path d="M25 121 233 121 296 80 110 80Z" opacity=".45"/>
+   <path d="M99 23V103H232ZM99 94h9v9M210 103q0-6 3-11"/>
+   <text x="84" y="21">A</text><text x="87" y="119">H</text><text x="238" y="102">B</text><text x="193" y="97">φ</text>`],
+ pyramid:['Вертикальное сечение пирамиды: высота h, апофема l и угол наклона грани φ',`
+   <path d="M98 22 230 117H98ZM98 107h10v10M205 117q1-8 5-14"/>
+   <text x="91" y="17">S</text><text x="84" y="135">O</text><text x="232" y="134">M</text><text x="78" y="72">h</text>
+   <text x="174" y="64">l</text><text x="183" y="110">φ</text><text x="157" y="133">ρ</text>`],
+ cone:['Осевое сечение конуса: высота h, радиус r и образующая l',`
+   <path d="M160 19 91 127h138ZM160 19v108m0-10h10v10M160 47q8 0 15-4"/>
+   <text x="146" y="83">h</text><text x="189" y="79">l</text><text x="188" y="143">r</text><text x="173" y="59">θ</text>`],
+ sphere:['Сечение через центр сферы и перпендикуляр к секущей плоскости',`
+   <circle cx="160" cy="72" r="58"/><path d="M110 101h100M160 72v29h50ZM160 92h9v9"/>
+   <text x="148" y="68">O</text><text x="142" y="117">H</text><text x="215" y="105">A</text>
+   <text x="146" y="91">d</text><text x="188" y="76">R</text>`],
+ ellipse:['Эллипс и фокальные отрезки PF₁ и PF₂',`
+   <ellipse cx="160" cy="77" rx="104" ry="55"/><path d="M72 77 220 32 248 77" stroke-dasharray="5 3"/>
+   <path d="M49 77h222" opacity=".4"/>
+   <circle cx="72" cy="77" r="3" fill="currentColor"/><circle cx="248" cy="77" r="3" fill="currentColor"/><circle cx="220" cy="32" r="3" fill="currentColor"/>
+   <text x="62" y="98">F₁</text><text x="244" y="98">F₂</text><text x="228" y="26">P</text>`],
+ 'unit-circle':['Единичная окружность, угол α и координаты точки P',`
+   <circle cx="146" cy="82" r="61"/><path d="M68 82h156m-6-4 6 4-6 4M146 148V14m-4 6 4-6 4 6"/>
+   <path d="M146 82 195 46v36" stroke-dasharray="5 3"/><path d="M169 82q0-8-4-14"/>
+   <circle cx="195" cy="46" r="3" fill="currentColor"/><text x="203" y="43">P(cos α; sin α)</text>
+   <text x="170" y="75">α</text><text x="132" y="97">O</text><text x="228" y="86">x</text><text x="151" y="17">y</text>`]
+};
 function primaryBookDiagram(name){
  const column=primaryBookColumns[name];
  if(column)return `<figure class="primary-book-figure"><figcaption>${esc(column[0])}</figcaption><pre>${esc(column[1])}</pre></figure>`;
@@ -1647,11 +1708,13 @@ function primaryBookDiagram(name){
      ${Array.from({length:denominator},(_,i)=>`<i class="${i<3?'filled':''}"></i>`).join('')}
    </div></div>`).join('')}</figure>`;
  }
- const figure=primaryBookFigures[name];
+ const geometry=geometryBookFigures[name];
+ const figure=geometry||primaryBookFigures[name];
  if(!figure)return '';
  const [caption,shapes]=figure;
+ const height=(geometry||name==='lines')?156:name==='circle'||name==='chase'?145:96;
  return `<figure class="primary-book-figure"><figcaption>${esc(caption)}</figcaption>
-  <svg viewBox="0 0 320 ${name==='lines'?156:name==='circle'||name==='chase'?145:96}" role="img" aria-label="${esc(caption)}" fill="none" stroke="currentColor" stroke-width="1.8">${shapes}</svg></figure>`;
+  <svg viewBox="0 0 320 ${height}" role="img" aria-label="${esc(caption)}" fill="none" stroke="currentColor" stroke-width="1.8">${shapes}</svg></figure>`;
 }
 function primaryBookTable({caption,headers,rows}){
  return `<div class="primary-book-table" tabindex="0" role="region" aria-label="${esc(caption)}"><table>
@@ -1673,6 +1736,8 @@ function academyBookBody(topic){
    </section>`).join('')}
    ${(topic.tables||[]).length>3?`<details class="soft primary-book-tables"><summary>Таблицы умножения и деления</summary>${tables}</details>`:tables}
    ${topic.source==='marchenko'?`<small class="muted">Источник — И. С. Марченко, «Математика. 1–4 классы. В схемах и таблицах», 2011. Печатные страницы: ${esc(topic.pages)}.</small>`:''}
+   ${topic.source==='atanasyan'?`<small class="muted">Источник — Л. С. Атанасян и др., «Геометрия. 10–11 классы», Просвещение, 2019. ${esc(topic.sourceSection)}. Печатные страницы: ${esc(topic.sourcePages)}.</small>`:''}
+   ${topic.source==='trigonometry'?`<small class="muted">Разбор по школьному курсу алгебры для задач с углами и проекциями.</small>`:''}
    ${topic.paragraph?`<small class="muted">Источник по теме — Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.</small>`:''}
  </div>`;
 }
