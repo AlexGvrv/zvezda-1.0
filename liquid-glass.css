@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.69 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.70 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -165,6 +165,7 @@ body.light {
 #main .academy-course[open] > summary::after { transform: rotate(225deg); }
 #main .academy-topic { gap: 5px 12px; padding-block: 8px; }
 #main .academy-topic h3 { font-weight: 700; line-height: 1.32; }
+#main h1 { overflow-wrap: anywhere; }
 #main .academy-topic-actions .btn { font-weight: 650; min-height: 44px; padding: 7px 12px; }
 .exam-variants-heading, .exam-variant-sources {
   display: flex;
