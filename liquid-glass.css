@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.72 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.73 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -495,3 +495,37 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 .primary-fraction-strip { display: flex; flex: 1; align-items: stretch; height: 23px; max-width: 360px; }
 .primary-fraction-strip i { flex: 1; border: 1px solid var(--edge); }
 .primary-fraction-strip .filled { background: var(--zg-focus); }
+
+#main .rule-voice-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+#main .rule-voice-button {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .83rem;
+  cursor: pointer;
+}
+#main .rule-voice-button:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--text); }
+#main .rule-voice-button svg { width: 18px; height: 18px; flex: none; }
+#main .rule-voice-button[aria-pressed="true"] .rule-voice-speaker,
+#main .rule-voice-button[aria-pressed="false"] .rule-voice-stop { display: none; }
+#main .rule-voice-status {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: var(--muted);
+  font-size: .8rem;
+  text-align: end;
+}
