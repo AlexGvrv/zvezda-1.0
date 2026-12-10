@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.70 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.71 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -163,6 +163,16 @@ body.light {
   transform: rotate(45deg);
 }
 #main .academy-course[open] > summary::after { transform: rotate(225deg); }
+#main .academy-plan-subject { display: grid; gap: 8px; }
+#main .academy-plan-subject + .academy-plan-subject,
+#main .academy-plan-subject + .academy-plan-section { margin-block-start: 12px; }
+#main .academy-plan-subject h3 { margin: 0; overflow-wrap: anywhere; }
+#main .academy-plan-section > summary strong { min-width: 0; overflow-wrap: anywhere; }
+#main .academy-plan-topic { padding-block: 10px; }
+#main .academy-plan-topic + .academy-plan-topic { border-top: 1px solid var(--edge); }
+#main .academy-plan-topic h4 { margin: 0; overflow-wrap: anywhere; }
+#main .academy-plan-topic .academy-topic { border-bottom: 0; padding-block-end: 0; }
+#main .academy-plan-topic .academy-topic h3 { font-weight: 500; }
 #main .academy-topic { gap: 5px 12px; padding-block: 8px; }
 #main .academy-topic h3 { font-weight: 700; line-height: 1.32; }
 #main h1 { overflow-wrap: anywhere; }
